@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>spl-ultra · a full team, every model upgraded</title>
+<style>
+  :root{
+    --bg:#1a0f0a; --glow-1:#8a3a15; --glow-2:#5e2410;
+    --surface:#26160f; --surface-2:#2f1c12; --line:#43291b;
+    --accent:#ff7a3d; --accent-soft:#ffb488; --accent-2:#ffd93d;
+    --text:#f7ede6; --muted:#d1b4a4;
+    --success:#7ee0a8; --warn:#ffd93d; --info:#ffb488;
+    --danger:#ff6b6b;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--text); line-height:1.6;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(1100px 640px at 82% -8%, var(--glow-1) 0%, transparent 55%),
+      radial-gradient(820px 560px at -8% 8%, var(--glow-2) 0%, transparent 52%),
+      var(--bg);
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:34px 20px 80px}
+  a{color:var(--accent-soft)}
+
+  .hero{background:linear-gradient(135deg,var(--surface-2),var(--surface));border:1px solid var(--line);border-radius:22px;padding:34px 30px;position:relative;overflow:hidden}
+  .hero::after{content:"⚡";position:absolute;right:26px;top:-6px;font-size:132px;opacity:.08;color:var(--accent)}
+  .kicker{display:inline-block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--accent-2);background:color-mix(in srgb,var(--accent-2) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent-2) 34%,transparent);padding:5px 12px;border-radius:999px}
+  .hero h1{font-size:clamp(26px,4vw,36px);line-height:1.14;margin:16px 0 8px;letter-spacing:-.5px}
+  .hero h1 .accent{color:var(--accent-soft)}
+  .sub{color:var(--muted);font-size:16px;max-width:660px;margin:0}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+  .chip{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;white-space:nowrap}
+  .chip b{color:var(--accent-2)}
+
+  section{margin-top:38px}
+  .sec-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .sec-num{flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent);color:#1a0f0a;font-weight:800;display:grid;place-items:center;font-size:15px}
+  h2{font-size:22px;margin:0;letter-spacing:-.3px}
+  .sec-desc{color:var(--muted);font-size:14.5px;margin:2px 0 18px 42px}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .grid.two{grid-template-columns:repeat(2,1fr)}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .card h3{margin:0 0 6px;font-size:16px}
+  .card p{margin:0;color:var(--muted);font-size:14px}
+
+  .callout{display:flex;gap:14px;border:1px solid var(--line);border-left-width:4px;border-radius:12px;padding:14px 16px;margin:12px 0}
+  .callout .ic{font-size:20px;line-height:1.3;flex:none}
+  .callout h4{margin:0 0 3px;font-size:15px}
+  .callout p{margin:0;color:var(--muted);font-size:14px}
+  .callout.info{border-left-color:var(--info);background:color-mix(in srgb,var(--info) 8%,transparent)}
+  .callout.success{border-left-color:var(--success);background:color-mix(in srgb,var(--success) 8%,transparent)}
+  .callout.warn{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+  .callout.danger{border-left-color:var(--danger);background:color-mix(in srgb,var(--danger) 11%,transparent)}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+  /* 22px + nowrap on purpose: a bigger number wraps between 660 and 780px wide
+     and breaks the tile baseline. Labels never clip. */
+  .stat .n{font-size:22px;font-weight:800;color:var(--accent-soft);line-height:1.15;white-space:nowrap}
+  .stat .l{color:var(--muted);font-size:12.5px;margin-top:6px;line-height:1.35}
+
+  .tblwrap{overflow-x:auto}
+  .tbl{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .tbl th{background:var(--surface-2);text-align:left;padding:11px 14px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-2);white-space:nowrap}
+  .tbl td{padding:11px 14px;border-top:1px solid var(--line);font-size:14px;vertical-align:top}
+  .tbl tr:nth-child(even) td{background:color-mix(in srgb,var(--surface) 50%,transparent)}
+  .tbl code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;color:var(--accent-soft);white-space:nowrap}
+  .tbl td.mid{vertical-align:middle}
+
+  .pill{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.06em;padding:4px 10px;border-radius:999px;white-space:nowrap}
+  .pill.w{background:color-mix(in srgb,var(--danger) 22%,transparent);border:1px solid color-mix(in srgb,var(--danger) 55%,transparent);color:#ffc2c2}
+  .pill.r{background:color-mix(in srgb,var(--info) 18%,transparent);border:1px solid color-mix(in srgb,var(--info) 50%,transparent);color:var(--accent-soft)}
+  .pill.n{background:color-mix(in srgb,var(--success) 16%,transparent);border:1px solid color-mix(in srgb,var(--success) 46%,transparent);color:var(--success)}
+
+  .mock{background:color-mix(in srgb,var(--bg) 60%,#000);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .mock-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+  .dot{width:11px;height:11px;border-radius:50%;flex:none}
+  .mock-title{margin-left:6px;font-size:12.5px;color:var(--muted);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mock-body{padding:18px}
+  pre.term{margin:0;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;line-height:1.7;color:var(--text);overflow-x:auto}
+  pre.term .ban{color:var(--accent);font-weight:700}
+  pre.term .lbl{color:var(--muted)}
+  pre.term .mdl{color:var(--accent-2)}
+  pre.term .ok{color:var(--success)}
+
+  .promptbox{margin:10px 0}
+  pre.ptext{margin:0;background:color-mix(in srgb,var(--bg) 55%,#000);border:1px solid var(--line);border-radius:12px;padding:15px 16px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.6;color:var(--text);white-space:pre-wrap;word-wrap:break-word;overflow-x:auto}
+  pre.ptext .cmt{color:var(--muted)}
+
+  .row{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:10px}
+  .row .d{background:var(--accent);color:#1a0f0a;border-radius:10px;text-align:center;padding:8px 4px;font-weight:800;font-size:13px}
+  .row .t b{color:var(--text)} .row .t span{color:var(--muted)}
+
+  .pick{background:linear-gradient(135deg,color-mix(in srgb,var(--danger) 20%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--danger) 45%,var(--line));border-radius:18px;padding:22px}
+  .pick-badge{display:inline-block;background:var(--danger);color:#1a0f0a;font-weight:800;font-size:12px;padding:4px 11px;border-radius:999px;margin-bottom:10px}
+  .pick h3{margin:0 0 6px;font-size:19px}
+  .pick p{margin:0;color:var(--text)}
+
+  footer{margin-top:44px;text-align:center;color:var(--muted);font-size:13px}
+
+  @media(max-width:680px){
+    .grid,.grid.two,.stats{grid-template-columns:1fr}
+    .sec-desc{margin-left:0}
+    .hero{padding:26px 20px}
+    pre.term{font-size:12.5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="kicker">Claude Code skill</span>
+    <h1>One command. A full team.<br><span class="accent">Every model upgraded.</span></h1>
+    <p class="sub">Ultra mode reads your task, picks a team pattern, moves every role up a
+    model tier, and spawns the agents in parallel. It names the cost once, then starts.</p>
+    <div class="chips">
+      <span class="chip">Type <b>/spl-ultra</b></span>
+      <span class="chip"><b>7</b> team patterns</span>
+      <span class="chip"><b>1</b> tier up, every role</span>
+      <span class="chip">It <b>costs more</b></span>
+      <span class="chip">It <b>writes and commits</b></span>
+    </div>
+  </div>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">1</div><h2>What you get</h2></div>
+    <p class="sec-desc">Two fixed banners with the run between them. The roster changes with
+    your task.</p>
+
+    <div class="mock">
+      <div class="mock-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e"></span>
+        <span class="dot" style="background:#28c840"></span>
+        <span class="mock-title">/spl-ultra fix the login timeout</span>
+      </div>
+      <div class="mock-body">
+<pre class="term"><span class="ban">=====================================
+  ULTRA MODE ACTIVATED
+  Ultrathink: ON (max reasoning)
+  Team: ASSEMBLING
+  Models: UPGRADED
+=====================================</span>
+
+<span class="lbl">Task:    </span> login times out on the second attempt
+<span class="lbl">Category:</span> debug
+<span class="lbl">Pattern: </span> Adversarial Bug Hunt, 5 agents
+
+  investigator-1     <span class="mdl">Opus</span>     Hypothesis A: data and state
+  investigator-2     <span class="mdl">Opus</span>     Hypothesis B: logic and control flow
+  investigator-3     <span class="mdl">Opus</span>     Hypothesis C: integration and timing
+  investigator-4     <span class="mdl">Sonnet</span>   Hypothesis D: config and environment
+  devils-advocate    <span class="mdl">Opus</span>     Challenges every theory, demands evidence
+
+<span class="ok">Delegate mode ON. The lead orchestrates and writes nothing itself.</span>
+
+<span class="ban">=====================================
+  ULTRA MODE COMPLETE
+  Pattern: Adversarial Bug Hunt
+  Agents: 5
+  Tasks: 7/7
+  Time: 22m
+=====================================</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">2</div><h2>What it does to your repo</h2></div>
+    <p class="sec-desc">Read this section twice. It is the one that matters before you run
+    anything.</p>
+
+    <div class="pick">
+      <span class="pick-badge">IT WRITES</span>
+      <h3>This skill is not read-only, and it costs far more than a normal run.</h3>
+      <p>Agents edit your source files. The run ends by committing the files the team changed.
+      It asks before it changes your settings file. Nothing is pushed, deployed, or emailed.</p>
+    </div>
+
+    <div class="tblwrap" style="margin-top:16px">
+      <table class="tbl">
+        <tr><th>Action</th><th>Does it?</th><th>Detail</th></tr>
+        <tr><td>Writes source files</td><td class="mid"><span class="pill w">YES</span></td>
+          <td>The feature, debug, refactor, and custom teams edit code. Each agent owns an exclusive set of files.</td></tr>
+        <tr><td>Edits your settings</td><td class="mid"><span class="pill r">ASKS</span></td>
+          <td>Agent teams need <code>CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1</code> in <code>settings.json</code>. If it is missing, it asks first.</td></tr>
+        <tr><td>Commits</td><td class="mid"><span class="pill w">YES</span></td>
+          <td>The final phase commits the files the team changed, by path.</td></tr>
+        <tr><td>Writes state files</td><td class="mid"><span class="pill w">YES</span></td>
+          <td>The final phase updates the handoff or plan file, if your repo keeps one.</td></tr>
+        <tr><td>Reads your project docs</td><td class="mid"><span class="pill r">READS</span></td>
+          <td>Pre-flight reads <code>CLAUDE.md</code>, the README, and any handoff or plan file.</td></tr>
+        <tr><td>Creates a backup branch</td><td class="mid"><span class="pill r">REFACTOR</span></td>
+          <td>The refactor pipeline branches before it changes anything.</td></tr>
+        <tr><td>Pushes to a remote</td><td class="mid"><span class="pill n">NO</span></td>
+          <td>It commits locally. Pushing stays your call.</td></tr>
+        <tr><td>Deploys</td><td class="mid"><span class="pill n">NO</span></td>
+          <td>Nothing leaves your machine.</td></tr>
+        <tr><td>Sends email</td><td class="mid"><span class="pill n">NO</span></td>
+          <td>It has no outbound path of any kind.</td></tr>
+      </table>
+    </div>
+
+    <div class="callout danger">
+      <div class="ic">◆</div>
+      <div>
+        <h4>Start from a clean tree.</h4>
+        <p>It leaves your earlier edits out of its commit. A file that both you and the team changed is hard to split.</p>
+      </div>
+    </div>
+    <div class="callout warn">
+      <div class="ic">◆</div>
+      <div>
+        <h4>It tells you the cost, then starts.</h4>
+        <p>You opted in by invoking it. It names the agents and models once, and does not wait for a second yes.</p>
+      </div>
+    </div>
+    <div class="callout info">
+      <div class="ic">◆</div>
+      <div>
+        <h4>The read-only teams leave nothing to commit.</h4>
+        <p>The review and discover agents only read and report.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">3</div><h2>Your words pick the team</h2></div>
+    <p class="sec-desc">The classifier reads your task for these signals, then loads the
+    matching pattern.</p>
+
+    <div class="tblwrap">
+      <table class="tbl">
+        <tr><th>Your words contain</th><th>Team pattern</th><th>Size</th></tr>
+        <tr><td>review, audit, check, scan</td><td>Parallel Specialists</td><td>3 to 5 agents</td></tr>
+        <tr><td>build, create, add, implement</td><td>Layered Architecture</td><td>4 to 5 agents</td></tr>
+        <tr><td>fix, broken, failing, bug, error</td><td>Adversarial Debate</td><td>5 agents</td></tr>
+        <tr><td>explore, understand, map, document</td><td>Explore Swarm</td><td>6 or more agents</td></tr>
+        <tr><td>refactor, clean up, reorganize, migrate</td><td>Pipeline Sequential</td><td>3 agents</td></tr>
+        <tr><td>research, investigate, compare, evaluate</td><td>Hub and Spoke</td><td>4 to 6 agents</td></tr>
+        <tr><td>none of the above</td><td>A team designed from your task</td><td>3 to 5 agents</td></tr>
+      </table>
+    </div>
+
+    <div class="grid" style="margin-top:16px">
+      <div class="card">
+        <h3>⚔️ Debate, not consensus</h3>
+        <p>The bug hunt runs four rival theories plus a challenger. Each one reports evidence for
+        and against its own case.</p>
+      </div>
+      <div class="card">
+        <h3>🗂️ File ownership is exclusive</h3>
+        <p>No two agents ever write the same file. Every spawn prompt names what it may write and
+        what it may only read.</p>
+      </div>
+      <div class="card">
+        <h3>🚦 Gates between stages</h3>
+        <p>In a pipeline the lead reviews the deliverable, runs tests and lint, then unblocks the
+        next stage.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">4</div><h2>Every role moves up one tier</h2></div>
+    <p class="sec-desc">This is the difference between ultra mode and an ordinary team.</p>
+
+    <div class="tblwrap">
+      <table class="tbl">
+        <tr><th>Role</th><th>Standard model</th><th>Ultra mode</th></tr>
+        <tr><td>Explorer, docs writer</td><td>Haiku</td><td><b>Sonnet</b></td></tr>
+        <tr><td>Test runner</td><td>Haiku</td><td><b>Sonnet</b></td></tr>
+        <tr><td>Feature developer</td><td>Sonnet</td><td><b>Opus</b></td></tr>
+        <tr><td>Security reviewer</td><td>Sonnet</td><td><b>Opus</b></td></tr>
+        <tr><td>Performance analyst</td><td>Sonnet</td><td><b>Opus</b></td></tr>
+        <tr><td>Lead, orchestrator</td><td>Sonnet</td><td><b>Opus</b></td></tr>
+        <tr><td>Architect</td><td>Opus</td><td><b>Opus</b></td></tr>
+      </table>
+    </div>
+
+    <div class="stats" style="margin-top:16px">
+      <div class="stat"><div class="n">2 to 3</div><div class="l">agents<br>the lead works too</div></div>
+      <div class="stat"><div class="n">4+</div><div class="l">agents<br>lead only orchestrates</div></div>
+      <div class="stat"><div class="n">10 to 15</div><div class="l">minutes<br>between check-ins</div></div>
+      <div class="stat"><div class="n">50%</div><div class="l">context used<br>it warns, then proceeds</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">5</div><h2>Options</h2></div>
+    <p class="sec-desc">There are no flags. You control the words you type.</p>
+
+    <div class="tblwrap">
+      <table class="tbl">
+        <tr><th>Command</th><th>What happens</th></tr>
+        <tr><td><code>/spl-ultra &lt;task&gt;</code></td><td>Classifies the task, picks a team pattern, and starts at once.</td></tr>
+        <tr><td><code>/spl-ultra</code></td><td>Asks one question, waits for your answer, then starts.</td></tr>
+      </table>
+    </div>
+
+    <div class="promptbox">
+<pre class="ptext"><span class="cmt"># with a task: no questions, straight to the team</span>
+/spl-ultra fix the login timeout
+
+<span class="cmt"># without one, it asks exactly this and waits</span>
+Ultra mode is live. What are we destroying today?</pre>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">6</div><h2>When NOT to use it</h2></div>
+    <p class="sec-desc">Ultra mode has no small setting. A one-file edit does not need five
+    Opus agents.</p>
+
+    <div class="tblwrap">
+      <table class="tbl">
+        <tr><th>You want</th><th>Use instead</th></tr>
+        <tr><td>A small edit, or one clear next step</td><td>A normal chat</td></tr>
+        <tr><td>The repo's whole to-do list worked through</td><td><code>/spl-go</code></td></tr>
+        <tr><td>A long build that runs while you are away</td><td><code>/spl-afk</code></td></tr>
+        <tr><td>Approval of a plan you already agreed on</td><td><code>/spl-recommended</code></td></tr>
+        <tr><td>To close out: log, commit, push</td><td><code>/spl-wrapup</code></td></tr>
+      </table>
+    </div>
+
+    <div class="callout warn">
+      <div class="ic">◆</div>
+      <div>
+        <h4>One more case: your context is already above 50 percent.</h4>
+        <p>Ultra mode warns you and proceeds anyway. A fresh window serves the team better.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">7</div><h2>Five good moments to run it</h2></div>
+    <p class="sec-desc">Any time one agent is clearly not enough.</p>
+
+    <div class="row"><div class="d">1</div><div class="t"><b>A whole feature is waiting.</b> <span>You have the afternoon for it.</span></div></div>
+    <div class="row"><div class="d">2</div><div class="t"><b>A bug survived two ordinary attempts.</b> <span>You want five theories tested at once.</span></div></div>
+    <div class="row"><div class="d">3</div><div class="t"><b>You inherited a codebase.</b> <span>You need a map of it today.</span></div></div>
+    <div class="row"><div class="d">4</div><div class="t"><b>A release is close.</b> <span>Security, performance, architecture, and tests, all reviewed in parallel.</span></div></div>
+    <div class="row"><div class="d">5</div><div class="t"><b>A refactor you keep avoiding.</b> <span>A backup branch and a verifier make it safe.</span></div></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">8</div><h2>Files and requirements</h2></div>
+    <p class="sec-desc">No scripts and no dependencies of its own.</p>
+
+    <div class="tblwrap">
+      <table class="tbl">
+        <tr><th>File</th><th>Purpose</th></tr>
+        <tr><td><code>SKILL.md</code></td><td>The instructions Claude follows. Written for the model.</td></tr>
+        <tr><td><code>README.md</code></td><td>The plain-text version of this page. Written for you.</td></tr>
+        <tr><td><code>spl-ultra.html</code></td><td>This page. For reading or sharing.</td></tr>
+      </table>
+    </div>
+
+    <div class="grid two" style="margin-top:16px">
+      <div class="card">
+        <h3>Before it runs</h3>
+        <p>Claude Code with agent teams available, and
+        <code>CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1</code> in your settings. Ultra mode asks
+        before it adds that flag.</p>
+      </div>
+      <div class="card">
+        <h3>Platform and budget</h3>
+        <p>Windows runs teams in <code>in-process</code> mode. WSL, Linux, and macOS run
+        <code>auto</code> mode. You need model access for both Opus and Sonnet, plus the budget
+        for a long parallel run.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    spl-ultra · no half measures
+  </footer>
+
+</div>
+</body>
+</html>

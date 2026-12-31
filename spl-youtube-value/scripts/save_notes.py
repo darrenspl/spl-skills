@@ -40,7 +40,7 @@ def save(work: Path, dest: Path) -> None:
     else:
         print("No transcript.md in the work folder, so none is kept.")
     sources.update({kept / "stills" / s.name: s for s in sorted((work / "stills").glob("*.jpg"))})
-    # ponytail: no lock. Two saves of one video at the same moment keep the last one;
+    # Limit: no lock. Two saves of one video at the same moment keep the last one;
     # the other is still in its own work folder. Add a lock if that ever happens.
     ready = {target: source.read_bytes() for target, source in sources.items()}  # read all before changing any
     stamp = datetime.now().strftime("%Y-%m-%d-%H%M%S-%f")

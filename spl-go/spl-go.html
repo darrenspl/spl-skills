@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>/spl-go</title>
+<style>
+:root{--bg:#0d1117;--glow-1:#1b2b4d;--glow-2:#12203a;--surface:#161d2b;--surface-2:#1c2536;--line:#2a3648;--accent:#58a6ff;--accent-soft:#a6cbff;--accent-2:#f0b429;--text:#e6edf5;--muted:#9aa7b8;--success:#3fb950;--warn:#f0b429;--info:#58a6ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;color:var(--text);line-height:1.6;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;background:radial-gradient(1100px 640px at 82% -8%,var(--glow-1) 0%,transparent 55%),radial-gradient(820px 560px at -8% 8%,var(--glow-2) 0%,transparent 52%),var(--bg)}
+.wrap{max-width:1000px;margin:0 auto;padding:34px 16px 80px}
+.hero{background:linear-gradient(135deg,var(--surface-2),var(--surface));border:1px solid var(--line);border-radius:22px;padding:34px 30px}
+.kicker{display:inline-block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--accent-2);background:color-mix(in srgb,var(--accent-2) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent-2) 34%,transparent);padding:5px 12px;border-radius:999px}
+.hero h1{font-size:clamp(26px,4vw,38px);line-height:1.14;margin:16px 0 8px;letter-spacing:-.5px}
+.accent{color:var(--accent-soft)}
+.sub{color:var(--muted);font-size:16px;max-width:680px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+.chip{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600}
+.chip b{color:var(--accent-2)}
+section{margin-top:38px}
+.sec-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.sec-num{flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent);color:#10121a;font-weight:800;display:grid;place-items:center;font-size:15px}
+h2{font-size:22px;margin:0;letter-spacing:-.3px}
+.sec-desc{color:var(--muted);font-size:14.5px;margin:2px 0 18px 42px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{margin:0 0 6px;font-size:16px}.card p{margin:0;color:var(--muted);font-size:14px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.88em;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--accent-soft);overflow-wrap:anywhere}
+.tbl{width:100%;border-collapse:collapse}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+.tbl th{background:var(--surface-2);text-align:left;padding:11px 14px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-2)}
+.tbl td{padding:11px 14px;border-top:1px solid var(--line);font-size:14px;vertical-align:top}
+.tbl tr:nth-child(even) td{background:color-mix(in srgb,var(--surface) 50%,transparent)}
+.promptbox{position:relative;margin:10px 0}
+pre.ptext{margin:0;background:color-mix(in srgb,var(--bg) 55%,#000);border:1px solid var(--line);border-radius:12px;padding:15px 16px;padding-right:80px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+button.copy{position:absolute;top:9px;right:9px;background:var(--accent);color:#10121a;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer}
+button.copy.done{background:var(--success)}
+.callout{display:flex;gap:14px;border:1px solid var(--line);border-left-width:4px;border-radius:12px;padding:14px 16px;margin:14px 0}
+.callout .ic{font-size:20px;line-height:1.3;flex:none}.callout h4{margin:0 0 3px;font-size:15px}.callout p{margin:0;color:var(--muted);font-size:14px}
+.callout.info{border-left-color:var(--info);background:color-mix(in srgb,var(--info) 8%,transparent)}
+.callout.warn{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 9%,transparent)}
+.callout.success{border-left-color:var(--success);background:color-mix(in srgb,var(--success) 8%,transparent)}
+.flow{display:flex;flex-direction:column;gap:0}
+.fs{display:grid;grid-template-columns:34px 1fr;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;align-items:start}
+.fs .n{background:var(--accent);color:#10121a;border-radius:9px;width:30px;height:30px;display:grid;place-items:center;font-weight:800;font-size:14px}
+.fs.end .n{background:var(--success)}
+.fs b{display:block}.fs span{color:var(--muted);font-size:13.5px}
+.arrow{margin-left:31px;border-left:2px solid var(--line);padding:5px 0 5px 14px;font-size:12.5px;color:var(--muted)}
+.arrow i{font-style:normal;font-weight:700;color:var(--accent-2)}
+.arrow em{font-style:normal;color:var(--warn);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.stat .n{font-size:30px;font-weight:800;color:var(--accent-soft);line-height:1}.stat .l{color:var(--muted);font-size:12.5px;margin-top:6px}
+footer{margin-top:50px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.hero{padding:26px 20px}.sec-desc{margin-left:0}}
+</style></head><body><div class="wrap">
+<header class="hero">
+<span class="kicker">Skill · Task runner</span>
+<h1><span class="accent">/spl-go</span>: work a repo's to-do list from start to finish</h1>
+<p class="sub">The chat you type in becomes the manager. It hands each task to a worker, checks the work, gets a fresh reviewer to check the change, merges, pushes, and starts the next task. The chat never does the work itself, so its memory fills slowly and one chat can finish a long list.</p>
+<div class="chips"><span class="chip">Default workers: <b>2</b></span><span class="chip">Max workers: <b>3</b></span><span class="chip">Default time limit: <b>8 hours</b></span><span class="chip">Tries per task: <b>2</b></span></div>
+</header>
+
+<section><div class="sec-head"><div class="sec-num">1</div><h2>Quick start</h2></div>
+<p class="sec-desc">Open a chat in the repo and type:</p>
+<div class="promptbox"><pre class="ptext">/spl-go</pre><button class="copy" onclick="copyBox(this)">Copy</button></div>
+<div class="tw"><table class="tbl"><tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>/spl-go</code></td><td>Start, or pick up where the last run stopped</td></tr>
+<tr><td><code>/spl-go --max 3</code></td><td>Run up to 3 workers at once (default 2, never more than 3)</td></tr>
+<tr><td><code>/spl-go --hours 4</code></td><td>Stop starting new tasks after 4 hours (default 8)</td></tr>
+<tr><td><code>/spl-go --dry-run</code></td><td>Do the setup and write the first briefs, start nothing</td></tr>
+<tr><td><code>/spl-go T12 T15</code></td><td>Work only tasks 12 and 15</td></tr></table></div></section>
+
+<section><div class="sec-head"><div class="sec-num">2</div><h2>What it needs</h2></div>
+<p class="sec-desc">A git repo, <code>python3</code>, and <code>bash</code>, plus these.</p>
+<div class="grid">
+<div class="card"><h3>A task list</h3><p>It lives in <code>.taskmaster/tasks/tasks.json</code>. The run makes the file if it is missing. If no task is ready, it adds tasks from <code>docs/handoff.md</code> or from the next steps in the chat.</p></div>
+<div class="card"><h3>Check commands</h3><p>The repo's own test, lint, or build commands. It finds them and runs them before every merge.</p></div>
+<div class="card"><h3>Codex (optional)</h3><p>With <code>codex</code> installed, it does some of the work and the reviews, and your code is sent to OpenAI. Without it, Claude workers do it all.</p></div></div>
+<div class="callout warn"><div class="ic">⚠️</div><div><h4>It pushes</h4><p>Each finished task is pushed to the branch you are on, on every remote that has it. If a push to that branch releases your app, start from another branch.</p></div></div></section>
+
+<section><div class="sec-head"><div class="sec-num">3</div><h2>What lands in the repo</h2></div>
+<div class="tw"><table class="tbl"><tr><th>Path</th><th>What it is</th></tr>
+<tr><td><code>.spl-go/run.md</code></td><td>Settings, the check commands, one row per worker attempt</td></tr>
+<tr><td><code>.spl-go/briefs/</code></td><td>The written instructions each worker followed</td></tr>
+<tr><td><code>.spl-go/results/</code></td><td>What each worker reported back</td></tr>
+<tr><td><code>.spl-go/history.md</code>, <code>.spl-go/assessment.md</code></td><td>Finished attempts, and the ranked list of what is left</td></tr>
+<tr><td><code>docs/DECISIONS.md</code></td><td>Each choice it made for you, and why</td></tr>
+<tr><td><code>docs/handoff.md</code></td><td>What is still blocked at the end</td></tr>
+<tr><td><code>docs/undo-log.md</code></td><td>Only if a step removed data: what, where the backup is, how to undo</td></tr>
+<tr><td><code>.taskmaster/tasks/tasks.json</code></td><td>Task status updates</td></tr></table></div>
+<div class="callout info"><div class="ic">📁</div><div><h4>Worker checkouts</h4><p>Workers run in <code>../.worktrees/&lt;repo&gt;-T&lt;id&gt;-a&lt;n&gt;/</code> (a separate checkout per task). Those folders are removed once the work is merged. Logs go to <code>../.worktrees/.spl-go-logs/</code>, outside the repo.</p></div></div></section>
+
+<section><div class="sec-head"><div class="sec-num">4</div><h2>How a task moves</h2></div>
+<p class="sec-desc">Each task follows this path. Failures loop back to a new brief.</p>
+<div class="flow">
+<div class="fs"><div class="n">1</div><div><b>Pending</b><span>The task waits in the list.</span></div></div><div class="arrow"></div>
+<div class="fs"><div class="n">2</div><div><b>Brief written</b><span>Clear instructions for one worker.</span></div></div><div class="arrow"></div>
+<div class="fs"><div class="n">3</div><div><b>Worker in its own checkout</b><span>Does the work away from your main folder.</span></div></div><div class="arrow"></div>
+<div class="fs"><div class="n">4</div><div><b>Chat reruns the checks</b><span>The manager does not trust the worker's word.</span></div></div>
+<div class="arrow"><em>fail</em> goes back to step 2 &nbsp;|&nbsp; <i>pass</i> continues</div>
+<div class="fs"><div class="n">5</div><div><b>A fresh reviewer checks it</b><span>A reviewer that did not build the change reads it.</span></div></div>
+<div class="arrow"><em>findings</em> go back to step 2 &nbsp;|&nbsp; <i>pass</i> continues</div>
+<div class="fs"><div class="n">6</div><div><b>Merge and push</b></div></div><div class="arrow"></div>
+<div class="fs end"><div class="n">7</div><div><b>Done, next task starts</b></div></div></div>
+<div class="callout warn"><div class="ic">⚠️</div><div><h4>Two strikes</h4><p>Two failed tries and the task is marked blocked, and the run moves on.</p></div></div></section>
+
+<section><div class="sec-head"><div class="sec-num">5</div><h2>Deleting things</h2></div>
+<p class="sec-desc">A step that removes data runs only when it can be undone.</p>
+<div class="grid">
+<div class="card"><h3>Git steps</h3><p>Steps that keep their own undo run as normal.</p></div>
+<div class="card"><h3>Everything else</h3><p>Gets a backup first with <code>scripts/undo_snapshot.py</code>. The backup is restored into a scratch folder and every file is checked before the delete runs.</p></div>
+<div class="card"><h3>Never run</h3><p>Email, money, logins, client-facing work, other servers. The chat asks you instead.</p></div></div>
+<p style="color:var(--muted);font-size:14px">Full rule: <code>references/undo-first.md</code>. To undo a step, run the restore command written in <code>docs/undo-log.md</code>:</p>
+<div class="promptbox"><pre class="ptext">python3 ~/.claude/skills/spl-go/scripts/undo_snapshot.py restore ~/.spl-go-undo/&lt;folder&gt;</pre><button class="copy" onclick="copyBox(this)">Copy</button></div></section>
+
+<section><div class="sec-head"><div class="sec-num">6</div><h2>When not to use it</h2></div>
+<div class="grid">
+<div class="card"><h3>One small task</h3><p>Ask for it in a normal chat.</p></div>
+<div class="card"><h3>Overnight, no chat open</h3><p>Use <code>/spl-afk</code>.</p></div>
+<div class="card"><h3>Saying yes to a plan</h3><p>Use <code>/spl-recommended</code>.</p></div></div></section>
+
+<section><div class="sec-head"><div class="sec-num">7</div><h2>How to check it</h2></div>
+<div class="promptbox"><pre class="ptext">python3 ~/.claude/skills/spl-go/scripts/self_test.py
+bash ~/.claude/skills/spl-go/scripts/test_go_scripts.sh</pre><button class="copy" onclick="copyBox(this)">Copy</button></div>
+<div class="callout success"><div class="ic">✅</div><div><h4>ALL PASS</h4><p>The first tests the task reader and the backup tool. The second tests the start gate, the event log, and the push check. Each ends with <code>ALL PASS</code>.</p></div></div></section>
+
+<section><div class="sec-head"><div class="sec-num">8</div><h2>Common problems</h2></div>
+<div class="tw"><table class="tbl"><tr><th>What you see</th><th>Why</th><th>Fix</th></tr>
+<tr><td>"no task file"</td><td>The repo has no <code>.taskmaster/</code></td><td>Run <code>/spl-go</code>; setup makes an empty one</td></tr>
+<tr><td>A push keeps getting rejected</td><td>Someone else pushed in between</td><td>The run rebases and retries once, then marks the task blocked</td></tr>
+<tr><td><code>REFUSED: ... holds the undo folder</code></td><td>The delete would remove its own backup</td><td>Expected; that step will not run</td></tr>
+<tr><td>Codex worker cannot commit</td><td>The worktree's git data sits outside its sandbox</td><td>The call needs both <code>--add-dir</code> paths from <code>references/worker-brief.md</code></td></tr></table></div></section>
+<footer>/spl-go · task runner skill · the chat manages, workers build</footer>
+</div>
+<script>
+function copyBox(b){var el=b.parentElement.querySelector('.ptext');var t=el?el.innerText:'';
+ var ok=function(){var o=b.innerText;b.innerText='Copied';b.classList.add('done');setTimeout(function(){b.innerText=o;b.classList.remove('done')},1400)};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok).catch(function(){fb(t);ok()})}else{fb(t);ok()}}
+function fb(t){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(a)}
+</script></body></html>

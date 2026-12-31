@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>spl-recommended · stop asking, and one sentence of counsel</title>
+<style>
+  :root{
+    --bg:#0b1020; --glow-1:#1e2a63; --glow-2:#142049;
+    --surface:#141a2e; --surface-2:#1a2138; --line:#2a3352;
+    --accent:#818cf8; --accent-soft:#b8c0ff; --accent-2:#38e0c8;
+    --text:#e8ecf7; --muted:#9aa4c2;
+    --success:#4ade80; --warn:#fbbf24; --info:#818cf8;
+    --stop:#ff8f8f;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--text); line-height:1.6;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(1100px 640px at 82% -8%, var(--glow-1) 0%, transparent 55%),
+      radial-gradient(820px 560px at -8% 8%, var(--glow-2) 0%, transparent 52%),
+      var(--bg);
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:34px 20px 80px}
+  a{color:var(--accent-soft)}
+
+  .hero{background:linear-gradient(135deg,var(--surface-2),var(--surface));border:1px solid var(--line);border-radius:22px;padding:34px 30px;position:relative;overflow:hidden}
+  .hero::after{content:"\25B6";position:absolute;right:30px;top:14px;font-size:120px;opacity:.07;color:var(--accent);line-height:1}
+  .kicker{display:inline-block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--accent-2);background:color-mix(in srgb,var(--accent-2) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent-2) 34%,transparent);padding:5px 12px;border-radius:999px}
+  .hero h1{font-size:clamp(26px,4vw,36px);line-height:1.14;margin:16px 0 8px;letter-spacing:-.5px;position:relative}
+  .hero h1 .accent{color:var(--accent-soft)}
+  .sub{color:var(--muted);font-size:16px;max-width:660px;margin:0;position:relative}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px;position:relative}
+  .chip{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;white-space:nowrap}
+  .chip b{color:var(--accent-2)}
+
+  section{margin-top:38px}
+  .sec-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .sec-num{flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent);color:#10121a;font-weight:800;display:grid;place-items:center;font-size:15px}
+  h2{font-size:22px;margin:0;letter-spacing:-.3px}
+  .sec-desc{color:var(--muted);font-size:14.5px;margin:2px 0 18px 42px}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .grid.two{grid-template-columns:repeat(2,1fr)}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .card h3{margin:0 0 6px;font-size:16px}
+  .card p{margin:0;color:var(--muted);font-size:14px}
+  .card .step-n{color:var(--accent-2);font-weight:800;font-size:12px;letter-spacing:.09em;text-transform:uppercase}
+
+  .mode{background:var(--surface);border:1px solid var(--line);border-top-width:4px;border-radius:16px;padding:18px}
+  .mode.go{border-top-color:var(--success)}
+  .mode.flag{border-top-color:var(--accent-2)}
+  .mode .em{font-size:24px;line-height:1}
+  .mode h3{margin:8px 0 4px;font-size:17px}
+  .mode p{margin:0 0 8px;color:var(--muted);font-size:14px}
+  .mode p:last-child{margin-bottom:0}
+  .mode b{color:var(--text)}
+
+  .callout{display:flex;gap:14px;border:1px solid var(--line);border-left-width:4px;border-radius:12px;padding:14px 16px;margin:12px 0}
+  .callout .ic{font-size:20px;line-height:1.3;flex:none}
+  .callout h4{margin:0 0 3px;font-size:15px}
+  .callout p{margin:0;color:var(--muted);font-size:14px}
+  .callout.info{border-left-color:var(--info);background:color-mix(in srgb,var(--info) 10%,transparent)}
+  .callout.success{border-left-color:var(--success);background:color-mix(in srgb,var(--success) 9%,transparent)}
+  .callout.warn{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+  /* 22px + nowrap on purpose: "1 to 2" wraps and breaks tile alignment at 30px. */
+  .stat .n{font-size:22px;font-weight:800;color:var(--accent-soft);line-height:1.15;white-space:nowrap}
+  .stat .l{color:var(--muted);font-size:12.5px;margin-top:6px;line-height:1.35}
+
+  .tblwrap{overflow-x:auto}
+  .tbl{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .tbl th{background:var(--surface-2);text-align:left;padding:11px 14px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-2);white-space:nowrap}
+  .tbl td{padding:11px 14px;border-top:1px solid var(--line);font-size:14px;vertical-align:top}
+  .tbl tr:nth-child(even) td{background:color-mix(in srgb,var(--surface) 50%,transparent)}
+  .tbl code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;color:var(--accent-soft);white-space:nowrap}
+  .tbl .stopcell{color:var(--stop);font-weight:700;white-space:nowrap}
+
+  .mock{background:color-mix(in srgb,var(--bg) 62%,#000);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:14px}
+  .mock-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+  .dot{width:11px;height:11px;border-radius:50%;flex:none}
+  .mock-title{margin-left:6px;font-size:12.5px;color:var(--muted);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mock-body{padding:18px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;line-height:1.75}
+  .turn{display:grid;grid-template-columns:76px 1fr;gap:10px;padding:6px 10px;border-radius:9px;margin-bottom:6px;border-left:3px solid transparent}
+  .turn .who{font-weight:800;font-size:12px;letter-spacing:.06em;padding-top:2px}
+  .turn.you{background:color-mix(in srgb,var(--accent) 12%,transparent);border-left-color:var(--accent)}
+  .turn.you .who{color:var(--accent-soft)}
+  .turn.ai{background:color-mix(in srgb,var(--success) 9%,transparent);border-left-color:var(--success)}
+  .turn.ai .who{color:var(--success)}
+  .turn.ai.counsel{background:color-mix(in srgb,var(--accent-2) 10%,transparent);border-left-color:var(--accent-2)}
+  .turn.ai.counsel .who{color:var(--accent-2)}
+  .turn .dim{color:var(--muted)}
+  .turn .hi{color:var(--accent-2)}
+
+  .promptbox{margin:10px 0}
+  pre.ptext{margin:0;background:color-mix(in srgb,var(--bg) 55%,#000);border:1px solid var(--line);border-radius:12px;padding:15px 16px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.6;color:var(--text);white-space:pre-wrap;word-wrap:break-word;overflow-x:auto}
+  pre.ptext .cmt{color:var(--muted)}
+
+  .row{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:10px}
+  .row .d{background:var(--accent);color:#10121a;border-radius:10px;text-align:center;padding:8px 4px;font-weight:800;font-size:13px}
+  .row .t b{color:var(--text)} .row .t span{color:var(--muted)}
+
+  .pick{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:18px;padding:22px}
+  .pick-badge{display:inline-block;background:var(--accent);color:#10121a;font-weight:800;font-size:12px;padding:4px 11px;border-radius:999px;margin-bottom:10px}
+  .pick h3{margin:0 0 6px;font-size:19px}
+  .pick p{margin:0;color:var(--text)}
+
+  .quote{border-left:4px solid var(--accent-2);background:color-mix(in srgb,var(--accent-2) 8%,transparent);border-radius:0 12px 12px 0;padding:16px 20px;font-size:15.5px;margin:12px 0}
+  .quote p{margin:0;color:var(--text)}
+
+  footer{margin-top:44px;text-align:center;color:var(--muted);font-size:13px}
+
+  @media(max-width:680px){
+    .grid,.grid.two,.stats{grid-template-columns:1fr}
+    .sec-desc{margin-left:0}
+    .hero{padding:26px 20px}
+    .hero::after{font-size:88px;right:14px}
+    .mock-body{font-size:12.5px}
+    .turn{grid-template-columns:1fr;gap:2px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="kicker">Claude Code skill</span>
+    <h1>I already said yes.<br><span class="accent">Build the whole thing.</span></h1>
+    <p class="sub">One mode removes the friction after you decide. The other adds one sentence
+    of expertise before you decide. Advise like a principal engineer, execute like a trusted one.</p>
+    <div class="chips">
+      <span class="chip">Type <b>/spl-recommended</b></span>
+      <span class="chip"><b>2</b> modes, one skill</span>
+      <span class="chip"><b>0</b> option menus</span>
+      <span class="chip"><b>0</b> flags to learn</span>
+      <span class="chip">Counsel <b>stays on</b></span>
+    </div>
+  </div>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">1</div><h2>What you get</h2></div>
+    <p class="sec-desc">Two real shapes. The first one you ask for. The second one arrives on its own.</p>
+
+    <div class="mock">
+      <div class="mock-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e"></span>
+        <span class="dot" style="background:#28c840"></span>
+        <span class="mock-title">green light mode</span>
+      </div>
+      <div class="mock-body">
+        <div class="turn you"><span class="who">You</span><span>Recommended.</span></div>
+        <div class="turn ai"><span class="who">Claude</span><span>Got it. Executing.</span></div>
+        <div class="turn ai"><span class="who"></span><span class="dim">...builds every part of the plan, with no checkpoints...</span></div>
+        <div class="turn ai"><span class="who"></span><span>Done. Env loader, 12 passing tests, README section,<br>commit <span class="hi">4f2a91c</span>.</span></div>
+      </div>
+    </div>
+
+    <div class="mock">
+      <div class="mock-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e"></span>
+        <span class="dot" style="background:#28c840"></span>
+        <span class="mock-title">best-practice counsel, nobody invoked it</span>
+      </div>
+      <div class="mock-body">
+        <div class="turn you"><span class="who">You</span><span>Put the Mailgun key in config.json so the script can read it.</span></div>
+        <div class="turn ai counsel"><span class="who">Claude</span><span>Building it now. <span class="hi">One flag:</span> a committed config.json works, but the standard move is an env var read at startup with the file gitignored, so a leak needs a second mistake rather than a first. Say the word and I will switch it. Proceeding as asked.</span></div>
+        <div class="turn ai counsel"><span class="who"></span><span class="dim">...then it builds exactly what you asked for...</span></div>
+      </div>
+    </div>
+
+    <div class="callout success">
+      <div class="ic">&#9670;</div>
+      <div>
+        <h4>Read the second one twice.</h4>
+        <p>The flag is one sentence. The work is not paused. No option menu appeared, and you
+        were never asked to choose.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">2</div><h2>Two modes that look opposite and are not</h2></div>
+    <p class="sec-desc">One removes friction after a decision. One adds a single sentence of expertise before one.</p>
+
+    <div class="grid two">
+      <div class="mode go">
+        <div class="em">&#9654;</div>
+        <h3>Green Light</h3>
+        <p><b>You invoke it.</b> You say "recommended", "go with it", "just do it", or "your call".</p>
+        <p>Claude stops asking, picks the best option, builds every part, and reports when the
+        work is done. Not halfway. Done.</p>
+      </div>
+      <div class="mode flag">
+        <div class="em">&#9873;</div>
+        <h3>Best-Practice Counsel</h3>
+        <p><b>On once the skill is loaded.</b> Never announced.</p>
+        <p>When a request would land somewhere a top-tier engineer would not, Claude names the
+        standard practice in one or two sentences. Then it does what you asked.</p>
+      </div>
+    </div>
+
+    <div class="stats" style="margin-top:14px">
+      <div class="stat"><div class="n">1 to 2</div><div class="l">sentences per flag<br>never a lecture</div></div>
+      <div class="stat"><div class="n">1</div><div class="l">flag per real concern<br>never a running audit</div></div>
+      <div class="stat"><div class="n">0</div><div class="l">approval checkpoints<br>once you say go</div></div>
+      <div class="stat"><div class="n">0</div><div class="l">option menus<br>one pick, then work</div></div>
+    </div>
+
+    <div class="tblwrap" style="margin-top:14px">
+      <table class="tbl">
+        <tr><th>Do not do this</th><th>Do this instead</th></tr>
+        <tr><td>"Would you like me to..."</td><td>Just do it</td></tr>
+        <tr><td>"I have 3 options..."</td><td>Pick the best one and build it</td></tr>
+        <tr><td>"Does this section look right?"</td><td>Write every section, present the result</td></tr>
+        <tr><td>"Before I continue..."</td><td>Continue</td></tr>
+        <tr><td>"Let me know if..."</td><td>Assume yes</td></tr>
+        <tr><td>Ask 5 clarifying questions</td><td>Ask 0 or 1, infer the rest</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">3</div><h2>What it does to your repo</h2></div>
+    <p class="sec-desc">This is the one section to read before you use it.</p>
+
+    <div class="pick">
+      <span class="pick-badge">READ THIS FIRST</span>
+      <h3>The skill writes nothing. It changes how freely Claude writes.</h3>
+      <p>That is the opposite of its quiet neighbours. Green Light deletes the approval
+      checkpoints inside work you already approved. Claude will create files, edit files, run
+      builds, and commit without asking a second time. It authorizes no new scope. The boundary
+      stays the plan you agreed to.</p>
+    </div>
+
+    <p style="color:var(--muted);font-size:15px;margin:16px 0 10px">It still stops for these, unless the plan you approved named that exact step:</p>
+
+    <div class="tblwrap">
+      <table class="tbl">
+        <tr><th>It always stops for</th><th>Examples</th></tr>
+        <tr><td class="stopcell">Destructive actions</td><td>Deleting data, force pushing, dropping tables</td></tr>
+        <tr><td class="stopcell">Anything leaving your machine</td><td>Sending email, posting to an API, deploying to production</td></tr>
+        <tr><td class="stopcell">Ambiguity about WHAT</td><td>Never about HOW. Claude owns the how.</td></tr>
+      </table>
+    </div>
+
+    <div class="callout info">
+      <div class="ic">&#9670;</div>
+      <div>
+        <h4>Counsel mode touches nothing at all.</h4>
+        <p>It adds one or two sentences to a reply. Then the requested work proceeds unchanged.
+        Nothing is emailed, nothing is deployed, nothing is force pushed.</p>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <div class="ic">&#9670;</div>
+      <div>
+        <h4>The cost of a green light.</h4>
+        <p>Claude stops showing you the middle of the work. You see the plan, then the finished
+        result, and nothing in between.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">4</div><h2>The counsel rule, exactly</h2></div>
+    <p class="sec-desc">A colleague says one sentence over your shoulder, then returns to work.</p>
+
+    <div class="grid">
+      <div class="card">
+        <div class="step-n">Rule 1</div>
+        <h3>One or two sentences</h3>
+        <p>Name the practice and the concrete alternative. Nothing longer.</p>
+      </div>
+      <div class="card">
+        <div class="step-n">Rule 2</div>
+        <h3>Then do what was asked</h3>
+        <p>In full, unless you change direction. The flag never halts work.</p>
+      </div>
+      <div class="card">
+        <div class="step-n">Rule 3</div>
+        <h3>One flag per real concern</h3>
+        <p>Not a running audit, not a lecture, not a checklist.</p>
+      </div>
+    </div>
+
+    <div class="quote">
+      <p>When nobody else reviews the design, this mode is the review.</p>
+    </div>
+
+    <p style="color:var(--muted);font-size:15px;margin:16px 0 10px">What counts as a smell. Not
+    personal taste, and not "I would have done it differently".</p>
+
+    <div class="tblwrap">
+      <table class="tbl">
+        <tr><th>Smell</th><th>What it looks like</th></tr>
+        <tr><td><b>Correctness risk</b></td><td>A change that works today and breaks on the second input</td></tr>
+        <tr><td><b>Secrets exposure</b></td><td>A credential placed somewhere it can leak</td></tr>
+        <tr><td><b>Irreversibility</b></td><td>A hard-to-undo step when a cheap reversible version exists</td></tr>
+        <tr><td><b>Data loss</b></td><td>Overwriting or deleting with no look-first and no backup</td></tr>
+        <tr><td><b>Silent failure</b></td><td>Errors swallowed, results unverified, "done" claimed with no evidence</td></tr>
+        <tr><td><b>Copy-paste divergence</b></td><td>The third hand-cloned copy of something that wants to be one shared thing</td></tr>
+        <tr><td><b>A local hack</b></td><td>A published standard already exists, and the standard is free</td></tr>
+      </table>
+    </div>
+
+    <div class="callout success">
+      <div class="ic">&#9670;</div>
+      <div>
+        <h4>What it will never flag.</h4>
+        <p>A convention you already chose. A style preference with no cost. A shortcut
+        you named as a shortcut. Anything it already flagged this session, because the limit is one.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">5</div><h2>What "best practice" means here</h2></div>
+    <p class="sec-desc">The most abused phrase in software, given a definition you can check.</p>
+
+    <div class="grid two">
+      <div class="card">
+        <h3>Not this</h3>
+        <p>What most teams do. Industry norms are frequently mediocre, and a thing being common
+        is no evidence that it is good.</p>
+      </div>
+      <div class="card">
+        <h3>This</h3>
+        <p>What the strongest practitioners actually do, plus what published, maintained
+        specifications say. When they agree, that is the target.</p>
+      </div>
+    </div>
+
+    <div class="row"><div class="d">1</div><div class="t"><b>Is there a published, actively stewarded specification?</b> <span>Follow it. Verify the steward first.</span></div></div>
+    <div class="row"><div class="d">2</div><div class="t"><b>Is there a documented practice from a team at scale?</b> <span>Real consequences means real weight.</span></div></div>
+    <div class="row"><div class="d">3</div><div class="t"><b>Does the reasoning fit in one sentence?</b> <span>If not, it is taste. Taste is never flagged.</span></div></div>
+    <div class="row"><div class="d">4</div><div class="t"><b>Would this survive a hostile code review?</b> <span>That is the bar.</span></div></div>
+
+    <p style="color:var(--muted);font-size:15px;margin:16px 0 10px">Two specifications the skill
+    cites as checked artifacts, not folklore:</p>
+
+    <div class="tblwrap">
+      <table class="tbl">
+        <tr><th>Artifact</th><th>What it is</th><th>Steward, verified 2026-07-29</th></tr>
+        <tr>
+          <td><code>AGENTS.md</code></td>
+          <td>A predictable place in a repo root that tells AI coding agents how to build, test, and contribute</td>
+          <td>Agentic AI Foundation, under the Linux Foundation</td>
+        </tr>
+        <tr>
+          <td><code>llms.txt</code></td>
+          <td>A site-root file giving LLMs brief background plus links to markdown versions of pages</td>
+          <td>Proposed by Jeremy Howard in September 2024, community maintained</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="callout warn">
+      <div class="ic">&#9670;</div>
+      <div>
+        <h4>Attribution discipline is part of the rule.</h4>
+        <p>The skill cites the artifact and its actual steward. It looks up anything it is unsure
+        of before writing it down.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">6</div><h2>When a local convention differs</h2></div>
+    <p class="sec-desc">The skill names both, and says which is which.</p>
+
+    <div class="quote">
+      <p>Standard practice is X, and that is what you will see everywhere. This repo does Y
+      instead, because Z.</p>
+    </div>
+
+    <div class="callout info">
+      <div class="ic">&#9670;</div>
+      <div>
+        <h4>Both, labelled. Never one or the other.</h4>
+        <p>A local convention is never presented as the industry norm. It is never removed
+        either, because people working in the repo need it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">7</div><h2>Options</h2></div>
+    <p class="sec-desc">There are no flags and nothing to configure. Only two ways in.</p>
+
+    <div class="tblwrap">
+      <table class="tbl">
+        <tr><th>How</th><th>What happens</th></tr>
+        <tr><td><code>/spl-recommended</code></td><td>Green Light mode. Claude stops asking and executes the whole plan.</td></tr>
+        <tr><td>"recommended", "go with it", "just do it", "your call"</td><td>The same Green Light mode, without the slash command.</td></tr>
+        <tr><td>Approving a plan Claude proposed</td><td>The same again. An approval is a green light.</td></tr>
+        <tr><td>Nothing at all</td><td>Best-Practice Counsel stays on while the skill is loaded. It is never announced.</td></tr>
+      </table>
+    </div>
+
+    <div class="promptbox">
+<pre class="ptext"><span class="cmt"># all of these mean the same thing</span>
+/spl-recommended
+recommended
+go with it
+your call</pre>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">8</div><h2>When NOT to use it</h2></div>
+    <p class="sec-desc">Green Light is a trust signal, not a work engine. Its neighbours do the driving.</p>
+
+    <div class="tblwrap">
+      <table class="tbl">
+        <tr><th>You want</th><th>Use instead</th></tr>
+        <tr><td>Maximum firepower and a full agent team on one hard problem</td><td><code>/spl-ultra</code></td></tr>
+        <tr><td>A long build that runs while you are away</td><td><code>/spl-afk</code></td></tr>
+        <tr><td>A plan questioned hard before any code is touched</td><td><code>/spl-grillme</code></td></tr>
+        <tr><td>A review of code that already exists</td><td><code>/code-review</code></td></tr>
+        <tr><td>To stop, commit, push, and log the session</td><td><code>/spl-wrapup</code></td></tr>
+      </table>
+    </div>
+
+    <div class="callout warn">
+      <div class="ic">&#9670;</div>
+      <div>
+        <h4>The one real trap: approving too early.</h4>
+        <p>Green Light removes questions about HOW, never about WHAT. If what you want is still
+        fuzzy in your own head, an early green light buys you a confidently wrong build, quickly.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">9</div><h2>Five good moments to run it</h2></div>
+    <p class="sec-desc">Any time the questions cost more than the answers are worth.</p>
+
+    <div class="row"><div class="d">1</div><div class="t"><b>Claude proposed a plan you agree with.</b> <span>You do not want three more option menus.</span></div></div>
+    <div class="row"><div class="d">2</div><div class="t"><b>You are about to walk away.</b> <span>You want the whole thing built, not the first third.</span></div></div>
+    <div class="row"><div class="d">3</div><div class="t"><b>The fourth "does this look right?"</b> <span>On work you already approved once.</span></div></div>
+    <div class="row"><div class="d">4</div><div class="t"><b>You asked for something simple.</b> <span>You received five clarifying questions.</span></div></div>
+    <div class="row"><div class="d">5</div><div class="t"><b>You are handing over a long task.</b> <span>You want news only when it is done or genuinely blocked.</span></div></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">10</div><h2>Files and requirements</h2></div>
+    <p class="sec-desc">No scripts, no dependencies, nothing to install.</p>
+
+    <div class="tblwrap">
+      <table class="tbl">
+        <tr><th>File</th><th>Purpose</th></tr>
+        <tr><td><code>SKILL.md</code></td><td>The instructions Claude follows. Written for the model.</td></tr>
+        <tr><td><code>README.md</code></td><td>The plain-text version of this page. Written for you.</td></tr>
+        <tr><td><code>spl-recommended.html</code></td><td>This page. For reading or sharing.</td></tr>
+      </table>
+    </div>
+
+    <div class="callout info">
+      <div class="ic">&#9670;</div>
+      <div>
+        <h4>It works in every project.</h4>
+        <p>Install it in <code>~/.claude/skills</code>. There are no scripts and nothing
+        platform-specific.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    spl-recommended &middot; be worth trusting, so the trust is not misplaced
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>spl-email-forge</title>
+<style>
+:root{--ink:#14213d;--soft:#51607d;--line:#d5deec;--card:#fff;--page:#f3f7fc;--mark:#0b7a75}
+@media(prefers-color-scheme:dark){:root{--ink:#e8eef9;--soft:#a9b7d0;--line:#2c3a55;--card:#17213a;--page:#0e1628;--mark:#5fd3cb}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:56px 20px}h1{font-size:clamp(34px,6vw,56px);line-height:1.1;margin:0 0 12px;overflow-wrap:anywhere}
+h2{margin:48px 0 14px;font-size:26px}.lead{font-size:20px;color:var(--soft);max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}.card h3{margin:0;color:var(--mark)}.card p{margin:8px 0 0}.say{font-weight:600}
+code{font:15px ui-monospace,monospace;overflow-wrap:anywhere}pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto}li{margin:8px 0}
+</style></head><body><main>
+<h1>spl-email-forge</h1>
+<p class="lead">Turns rough text into an HTML email that still looks right in Gmail and Outlook. Then it sends the email with Mailgun, or saves it as a Gmail draft.</p>
+<pre><code>/spl-email-forge     in Claude Code</code></pre>
+<h2>It asks first</h2><p>It shows you the recipient and the subject, and waits for your yes before each send.</p><div class="grid">
+<section class="card"><h3>"Send this as an email to a@example.com"</h3><p>A checked email, a question, then the send.</p></section>
+<section class="card"><h3>"Make a Gmail draft of this"</h3><p>A draft in Gmail. You press Send.</p></section>
+</div>
+<h2>Good to know</h2><ul>
+<li>It sends only to addresses you name. It adds no copies.</li>
+<li>It does not add offers or promises you did not make.</li>
+<li>A script checks each email first: size, layout, images, alt text, and text that is hard to read.</li>
+<li>Every email also has a plain text version.</li>
+<li>Your key is read from your shell. It is never saved in a file.</li>
+<li>It needs Python 3.8 or newer. The two <code>.ts</code> scripts are optional and need Bun.</li></ul>
+<h2>Set it up</h2><p>To send, you need a Mailgun account with a verified domain. Set these in your shell:</p><ul>
+<li><code>MAILGUN_API_KEY</code>: your Mailgun key.</li>
+<li><code>MAILGUN_DOMAIN</code>: your verified domain, like <code>mail.example.com</code>.</li>
+<li><code>MAILGUN_FROM</code>: the sender, like <code>My App &lt;hello@mail.example.com&gt;</code>.</li>
+<li><code>MAILGUN_API_BASE</code>: <code>https://api.mailgun.net</code> for the US, <code>https://api.eu.mailgun.net</code> for the EU.</li>
+<li><code>MAILGUN_REPLY_TO</code>: optional. Where replies go.</li></ul>
+<p>If a needed one is missing, the script stops and names it.</p>
+<p>For Gmail drafts, set only <code>GMAIL_OAUTH_TOKEN</code>, with the <code>gmail.compose</code> scope. It runs out after about an hour.</p>
+</main></body></html>

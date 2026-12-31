@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>spl-prompt-perfect-executor</title>
+<style>
+:root{
+  --bg:#0d1117; --glow-1:#1b2b4d; --glow-2:#12203a;
+  --surface:#161d2b; --surface-2:#1c2536; --line:#2a3648;
+  --accent:#58a6ff; --accent-soft:#a6cbff; --accent-2:#f0b429;
+  --text:#e6edf5; --muted:#9aa7b8;
+  --success:#3fb950; --warn:#f0b429; --info:#58a6ff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--text); line-height:1.6;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(1100px 640px at 82% -8%, var(--glow-1) 0%, transparent 55%),
+    radial-gradient(820px 560px at -8% 8%, var(--glow-2) 0%, transparent 52%),
+    var(--bg);
+  background-attachment:fixed;
+}
+.wrap{max-width:1000px;margin:0 auto;padding:44px 22px 70px}
+
+.hero{background:linear-gradient(135deg,var(--surface-2),var(--surface));border:1px solid var(--line);border-radius:22px;padding:34px 30px;position:relative;overflow:hidden}
+.hero .glyph{position:absolute;right:20px;top:-14px;font-size:120px;opacity:.08;pointer-events:none}
+.kicker{display:inline-block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--accent-2);background:color-mix(in srgb,var(--accent-2) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent-2) 34%,transparent);padding:5px 12px;border-radius:999px}
+.hero h1{font-size:clamp(26px,4vw,36px);line-height:1.14;margin:16px 0 8px;letter-spacing:-.5px}
+.hero h1 .accent{color:var(--accent-soft)}
+.sub{color:var(--muted);font-size:16px;max-width:640px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+.chip{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600}
+.chip b{color:var(--accent-2)}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:22px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.stat .n{font-size:30px;font-weight:800;color:var(--accent-soft);line-height:1}
+.stat .l{color:var(--muted);font-size:12.5px;margin-top:6px}
+
+section{margin-top:38px}
+.sec-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.sec-num{flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent);color:#10121a;font-weight:800;display:grid;place-items:center;font-size:15px}
+h2{font-size:22px;margin:0;letter-spacing:-.3px}
+.sec-desc{color:var(--muted);font-size:14.5px;margin:2px 0 18px 42px}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid.two{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{margin:0 0 6px;font-size:16px}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.card p + p{margin-top:8px}
+.tag{display:inline-block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--accent-soft);background:color-mix(in srgb,var(--accent) 15%,transparent);border:1px solid color-mix(in srgb,var(--accent) 34%,transparent);padding:4px 10px;border-radius:999px;margin-bottom:9px}
+.tag.no{color:#ff9d9d;background:color-mix(in srgb,#ff6b6b 15%,transparent);border-color:color-mix(in srgb,#ff6b6b 34%,transparent)}
+
+.callout{display:flex;gap:14px;border:1px solid var(--line);border-left-width:4px;border-radius:12px;padding:14px 16px;margin:12px 0}
+.callout .ic{font-size:20px;line-height:1.3;flex:none}
+.callout h4{margin:0 0 3px;font-size:15px}
+.callout p{margin:0;color:var(--muted);font-size:14px}
+.callout.info{border-left-color:var(--info);background:color-mix(in srgb,var(--info) 8%,transparent)}
+.callout.success{border-left-color:var(--success);background:color-mix(in srgb,var(--success) 8%,transparent)}
+.callout.warn{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 9%,transparent)}
+
+.lbl{font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--muted);margin:18px 0 7px}
+.promptbox{position:relative;margin:10px 0}
+pre.ptext{margin:0;background:color-mix(in srgb,var(--bg) 55%,#000);border:1px solid var(--line);border-radius:12px;padding:15px 16px;padding-right:84px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.6;color:var(--text);white-space:pre-wrap;word-wrap:break-word}
+button.copy{position:absolute;top:9px;right:9px;background:var(--accent);color:#10121a;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer}
+button.copy.done{background:var(--success)}
+
+.tblwrap{overflow-x:auto;margin-top:6px}
+.tbl{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tbl th{background:var(--surface-2);text-align:left;padding:11px 14px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-2)}
+.tbl td{padding:11px 14px;border-top:1px solid var(--line);font-size:14px;color:var(--text);vertical-align:top}
+.tbl tr:nth-child(even) td{background:color-mix(in srgb,var(--surface) 50%,transparent)}
+.tbl td.mut{color:var(--muted)}
+
+.row{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:10px}
+.row .d{background:var(--accent);color:#10121a;border-radius:10px;text-align:center;padding:8px 6px;font-weight:800;font-size:11.5px;letter-spacing:.05em}
+.row p{margin:0;color:var(--muted);font-size:14px}
+.row b{color:var(--text)}
+
+.quote{border-left:4px solid var(--accent-2);background:color-mix(in srgb,var(--accent-2) 7%,transparent);border-radius:0 12px 12px 0;padding:16px 20px;font-size:16px;margin-top:14px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.9em;background:color-mix(in srgb,var(--bg) 60%,#000);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+
+footer{margin-top:52px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:22px}
+footer b{color:var(--accent-soft)}
+
+@media (max-width:760px){
+  .grid,.grid.two{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr}
+  .wrap{padding:28px 16px 50px}
+  .hero{padding:26px 20px}
+  .hero .glyph{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="glyph">⚡</div>
+  <span class="kicker">Skill · v2.1</span>
+  <h1>Rough ask in. <span class="accent">Finished thing</span> out.</h1>
+  <p class="sub">It rewrites your ask into a sharp prompt in its head, runs that prompt, checks the result against criteria it wrote down first, and hands you the artifact. You only see the prompt if you ask for it or are likely to rerun it.</p>
+  <div class="chips">
+    <span class="chip">Questions asked: <b>zero</b></span>
+    <span class="chip">Skills required: <b>none</b></span>
+    <span class="chip">Turns: <b>one</b></span>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="stat"><div class="n">0</div><div class="l">questions, popups, or menus</div></div>
+  <div class="stat"><div class="n">3</div><div class="l">phases: optimize, execute, gate</div></div>
+  <div class="stat"><div class="n">3 to 5</div><div class="l">acceptance criteria per run</div></div>
+  <div class="stat"><div class="n">5</div><div class="l">files before it slices the work</div></div>
+</div>
+
+<section>
+  <div class="sec-head"><div class="sec-num">1</div><h2>Where this runs</h2></div>
+  <p class="sec-desc">One folder, two ways to install it. The rules are the same either way.</p>
+  <div class="grid two">
+    <div class="card">
+      <span class="tag">Installed</span>
+      <h3>A skill folder in Claude Code</h3>
+      <p>Lives at <code>~/.claude/skills/spl-prompt-perfect-executor/</code> and answers to its slash command. Here it can use your project, a shell, and any other skills you have. It needs none of those skills.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Uploaded</span>
+      <h3>A <code>.skill</code> bundle in a chat</h3>
+      <p>The same folder, zipped and uploaded. Here there may be no repo, no shell, and no sibling skills, so it does without them rather than pretending they are there.</p>
+    </div>
+  </div>
+  <div class="callout info">
+    <div class="ic">🧭</div>
+    <div><h4>It tests, it does not assume</h4><p>Where to keep its notes, where the deliverable lands, how it hands you a file, which helper skills exist: it works each one out from the session it wakes up in. A capability that is missing is quietly skipped, never a dead link and never a false claim about your setup.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">2</div><h2>How to run it</h2></div>
+  <p class="sec-desc">Say what you want. Do not describe the prompt you wish you had written.</p>
+
+  <div class="lbl">In Claude Code</div>
+  <div class="promptbox">
+    <pre class="ptext">/spl-prompt-perfect-executor turn onboarding.md into something a new hire can actually follow</pre>
+    <button class="copy" onclick="copyBox(this)">Copy</button>
+  </div>
+
+  <div class="lbl">Anywhere else, name it in plain words</div>
+  <div class="promptbox">
+    <pre class="ptext">Use spl-prompt-perfect-executor: turn onboarding.md into something a new hire can actually follow</pre>
+    <button class="copy" onclick="copyBox(this)">Copy</button>
+  </div>
+  <p class="sub" style="margin-top:12px">If your environment shows a slash-command list and the name is in it, that form works too.</p>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">3</div><h2>Where the result lands</h2></div>
+  <p class="sec-desc">Somewhere you will actually find it, in the session you are already in.</p>
+
+  <div class="row"><div class="d">THE FILE</div><p><b>In your project, at a path you would guess.</b> A documents directory for documents, the normal source directory for code. Never a scratch or temp location. With no project folder, it hands you the file or puts the content in its reply.</p></div>
+  <div class="row"><div class="d">THE COMMIT</div><p><b>Only when you ask.</b> It commits or pushes only when your message or your project's instructions ask for it. If a push could deploy or publish, it gives you the command instead.</p></div>
+  <div class="row"><div class="d">THE HANDOVER</div><p><b>In the same turn.</b> Where the session can attach a file, it attaches it, so you are not hunting a path. Where it cannot, the content comes back inline. It tells you which of the two happened.</p></div>
+  <div class="row"><div class="d">THE NOTE</div><p><b>Out of your way.</b> The working note holding the acceptance criteria goes in the session scratch directory, or is held in memory. It never lands beside the deliverable. With nowhere to keep it, it prints the criteria.</p></div>
+
+  <div class="callout success">
+    <div class="ic">💬</div>
+    <div><h4>A conversational answer gets no file</h4><p>Two sentences in a document is worse than two sentences. It answers inline and writes nothing.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">4</div><h2>What it will not do</h2></div>
+  <p class="sec-desc">These are the guarantees. They hold in both places.</p>
+  <div class="grid">
+    <div class="card">
+      <span class="tag no">Never asks</span>
+      <h3>No questions</h3>
+      <p>No menus, no "which format did you want". Gaps in format, tone, length, and structure get a labeled assumption instead. Claude Code's own permission prompts still work as usual.</p>
+      <p>The assumptions print first, above the deliverable, so you can catch a wrong turn early.</p>
+    </div>
+    <div class="card">
+      <span class="tag no">Never sends</span>
+      <h3>Nothing goes out</h3>
+      <p>Email, a chat message, a deploy, a service restart, a package publish: it builds the whole thing, stages it where you will find it, and hands you the one command that fires it.</p>
+      <p>It does not press the button and it does not offer to. The same applies to a <code>git push</code> that could deploy or publish.</p>
+    </div>
+    <div class="card">
+      <span class="tag no">Never guesses</span>
+      <h3>No irreversible act on an inference</h3>
+      <p>Recipients, hostnames, branches, production URLs, and account names are never inferred.</p>
+      <p>If you did not name the target, it does not have the target, and the staged artifact carries that value as a visible hole.</p>
+    </div>
+    <div class="card">
+      <span class="tag no">Never invents</span>
+      <h3>No made-up facts</h3>
+      <p>Numbers, dates, versions, prices, file paths, and command names come from your message, a source it read, or a command it ran.</p>
+      <p>An unknown value shows up as an obvious hole. A hole gets filled. A plausible invented number gets forwarded.</p>
+    </div>
+    <div class="card">
+      <span class="tag no">Never bluffs</span>
+      <h3>No done without a check</h3>
+      <p>Every run that produces something ends with a one-line verification naming the evidence, for example <code>Verified: 3 of 3 criteria pass</code>.</p>
+      <p>If something could not be checked from where it is running, it says exactly that and names what would check it.</p>
+    </div>
+    <div class="card">
+      <span class="tag no">Never pads</span>
+      <h3>No scope you did not ask for</h3>
+      <p>A size you named is a ceiling. Three bullets means three bullets. No bonus sections, no appendices, no second deliverable.</p>
+      <p>Past roughly five files it builds the first complete slice and tells you the rest is outstanding, rather than faking a finished version.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">5</div><h2>Small asks stay small</h2></div>
+  <div class="quote">A rename, a one-line answer, a single command: it skips the whole pipeline and just answers. Optimizing a prompt for a one-liner costs more than the one-liner.</div>
+  <p class="sec-desc" style="margin-left:0;margin-top:14px">If the small ask did touch a file, it still confirms the file is there, not empty, and correct before saying so. The heavyweight path only runs for real deliverables. You do not choose the lane and it does not narrate the choice.</p>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">6</div><h2>How this differs from a prompt optimizer</h2></div>
+  <p class="sec-desc">Same idea of what a good prompt is. Opposite deliverable.</p>
+  <div class="tblwrap">
+    <table class="tbl">
+      <tr><th>&nbsp;</th><th>A prompt optimizer</th><th>This skill</th></tr>
+      <tr><td><b>You get</b></td><td class="mut">A rewritten prompt, a diagnostic report, notes on models and testing.</td><td>The document, the deck, the script, or the answer.</td></tr>
+      <tr><td><b>Variables</b></td><td class="mut">Left as <code>{{placeholders}}</code> for you to fill in later.</td><td>Bound to real values before it runs.</td></tr>
+      <tr><td><b>Who runs it</b></td><td class="mut">You do, afterwards, in another turn.</td><td>It does, in this turn.</td></tr>
+      <tr><td><b>Reaching for it when</b></td><td class="mut">You want something reusable to paste elsewhere.</td><td>You want the thing itself, now.</td></tr>
+    </table>
+  </div>
+  <div class="callout info">
+    <div class="ic">🔗</div>
+    <div><h4>You can still see the prompt</h4><p>Ask for it and it prints the one it used. If you want only the prompt, say so, and it writes the prompt and stops.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">7</div><h2>When not to use it</h2></div>
+  <div class="grid">
+    <div class="card"><h3>You want to approve the plan first</h3><p>This skill skips approval on purpose. Use <code>/spl-grillme</code> if you have it: it asks you questions first. Otherwise ask for a plan before the build.</p></div>
+    <div class="card"><h3>The ask is a whole project</h3><p>It will build the first complete slice, verify it, and tell you the rest is outstanding.</p></div>
+    <div class="card"><h3>You are still figuring it out</h3><p>Vague in, confident out. That is the trade. If you do not yet know what you want, this will decide for you and it will not check back.</p></div>
+  </div>
+  <div class="callout warn">
+    <div class="ic">🔁</div>
+    <div><h4>If something comes back wrong</h4><p>Reply with the correction in plain words. It patches the same file in place rather than re-running the whole machine and leaving you a trail of <code>-v2</code> copies.</p></div>
+  </div>
+</section>
+
+<footer>
+  <b>spl-prompt-perfect-executor</b> · v2.1<br>
+  One turn: sharpen the ask, run it, prove it passes, hand it over.
+</footer>
+
+</div>
+<script>
+function copyBox(b){var el=b.parentElement.querySelector('.ptext');var t=el?el.innerText:'';
+ var ok=function(){var o=b.innerText;b.innerText='Copied';b.classList.add('done');setTimeout(function(){b.innerText=o;b.classList.remove('done')},1400)};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok).catch(function(){fb(t);ok()})}else{fb(t);ok()}}
+function fb(t){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(a)}
+</script>
+</body>
+</html>

@@ -17,7 +17,7 @@ A LOOK line is for a person to judge: a caption fix, a time with no quote, or a 
 "..." leaves out a word like "not", so it may say the opposite. LOOK lines do not fail the check.
 Code is skipped.
 """
-# ponytail: only double quotes are read. A quote in 'single' marks or a bare > block is
+# Limit: only double quotes are read. A quote in 'single' marks or a bare > block is
 # not seen, since apostrophes and callouts look the same. The writer rules ask for double.
 
 import html
@@ -34,11 +34,11 @@ SPOKEN_LINE = re.compile(rf"(?:\[({TIME})\]|({TIME})$)(.*)")
 NOTE_TIME = re.compile(rf"(?<![\d:.])({TIME})(?![\d:])(?!\s*[ap]\.?m\b)", re.I)
 VERSE = re.compile(r"\b(?!(?:At|From|To|Around|About|Near|By|Until|See|And|Between)\b)[A-Z][a-z]+\.? $")
 NEW_BLOCK = re.compile(r"\s*([-*+] |\d+[.)] |#|\|)")
-# ponytail: English only. Add the words of another language when a video needs it.
+# Limit: English only. Add the words of another language when a video needs it.
 NO = re.compile(r"(?:not?|never|nor|neither|none|nobody|nothing|nowhere|without|cannot|.+n't|"
                 r"(?:ai|are|ca|could|did|does|do|had|has|have|is|might|must|need|sha|should|was|were|wo|would)nt)(?:'\w+)?")
 FIX, CUT = object(), object()
-NEAR = 10  # words. ponytail: a "not" further from an end of the quote than this is not seen
+NEAR = 10  # words. Limit: a "not" further from an end of the quote than this is not seen
 
 
 def seconds(time: str) -> int:

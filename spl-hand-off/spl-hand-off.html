@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>spl-hand-off · the best first message for your next session</title>
+<style>
+  :root{
+    --bg:#0b1020; --glow-1:#1e2a63; --glow-2:#142049;
+    --surface:#141a2e; --surface-2:#1a2138; --line:#2a3352;
+    --accent:#818cf8; --accent-soft:#b8c0ff; --accent-2:#38e0c8;
+    --text:#e8ecf7; --muted:#9aa4c2;
+    --success:#4ade80; --warn:#fbbf24; --info:#818cf8;
+    --ink:#0b1020;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--text); line-height:1.6;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(1100px 640px at 82% -8%, var(--glow-1) 0%, transparent 55%),
+      radial-gradient(820px 560px at -8% 8%, var(--glow-2) 0%, transparent 52%),
+      var(--bg);
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:34px 20px 80px}
+  a{color:var(--accent-soft)}
+
+  .hero{background:linear-gradient(135deg,var(--surface-2),var(--surface));border:1px solid var(--line);border-radius:22px;padding:34px 30px;position:relative;overflow:hidden}
+  .hero::after{content:"\21C4";position:absolute;right:28px;top:6px;font-size:130px;opacity:.08;color:var(--accent);line-height:1}
+  .kicker{display:inline-block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--accent-2);background:color-mix(in srgb,var(--accent-2) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent-2) 34%,transparent);padding:5px 12px;border-radius:999px}
+  .hero h1{font-size:clamp(26px,4vw,36px);line-height:1.14;margin:16px 0 8px;letter-spacing:-.5px;position:relative}
+  .hero h1 .accent{color:var(--accent-soft)}
+  .sub{color:var(--muted);font-size:16px;max-width:640px;margin:0;position:relative}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px;position:relative}
+  .chip{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;white-space:nowrap}
+  .chip b{color:var(--accent-2)}
+
+  section{margin-top:38px}
+  .sec-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .sec-num{flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent);color:var(--ink);font-weight:800;display:grid;place-items:center;font-size:15px}
+  h2{font-size:22px;margin:0;letter-spacing:-.3px}
+  .sec-desc{color:var(--muted);font-size:14.5px;margin:2px 0 18px 42px}
+
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .grid.four{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .card h3{margin:0 0 6px;font-size:16px}
+  .card p{margin:0;color:var(--muted);font-size:14px}
+  .card .step-n{color:var(--accent-2);font-weight:800;font-size:12.5px;letter-spacing:.08em}
+
+  .callout{display:flex;gap:14px;border:1px solid var(--line);border-left-width:4px;border-radius:12px;padding:14px 16px;margin:12px 0}
+  .callout .ic{font-size:20px;line-height:1.3;flex:none}
+  .callout h4{margin:0 0 3px;font-size:15px}
+  .callout p{margin:0;color:var(--muted);font-size:14px}
+  .callout.info{border-left-color:var(--info);background:color-mix(in srgb,var(--info) 10%,transparent)}
+  .callout.success{border-left-color:var(--success);background:color-mix(in srgb,var(--success) 9%,transparent)}
+  .callout.warn{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+  /* nowrap + 22px: a wrapping tile number breaks the row alignment. */
+  .stat .n{font-size:22px;font-weight:800;color:var(--accent-soft);line-height:1.15;white-space:nowrap}
+  .stat .l{color:var(--muted);font-size:12.5px;margin-top:6px;line-height:1.35}
+
+  .tblwrap{overflow-x:auto}
+  .tbl{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .tbl th{background:var(--surface-2);text-align:left;padding:11px 14px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-2);white-space:nowrap}
+  .tbl td{padding:11px 14px;border-top:1px solid var(--line);font-size:14px;vertical-align:top}
+  .tbl tr:nth-child(even) td{background:color-mix(in srgb,var(--surface) 50%,transparent)}
+  .tbl code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;color:var(--accent-soft);white-space:nowrap}
+  .yes{color:var(--warn);font-weight:700;white-space:nowrap}
+  .no{color:var(--muted);font-weight:700}
+
+  /* the terminal mock: what the skill actually prints */
+  .mock{background:color-mix(in srgb,var(--bg) 60%,#000);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .mock-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+  .dot{width:11px;height:11px;border-radius:50%;flex:none}
+  .mock-title{margin-left:6px;font-size:12.5px;color:var(--muted);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mock-body{padding:18px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;line-height:1.7}
+  .mock-body .ok{color:var(--success)}
+  .mock-body .lead{color:var(--text);margin:0 0 12px}
+  .mock-body .say{color:var(--muted);margin:12px 0 8px}
+  .mock-body .why{color:var(--muted);margin:12px 0 0}
+  pre.fence{margin:0;white-space:pre;overflow-x:auto;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.7;color:var(--text)}
+  pre.fence .mk{color:var(--accent-2);opacity:.8}
+  pre.fence .cmd{color:var(--accent-soft);font-weight:700}
+
+  .promptbox{margin:12px 0}
+  pre.ptext{margin:0;background:color-mix(in srgb,var(--bg) 55%,#000);border:1px solid var(--line);border-radius:12px;padding:15px 16px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.7;color:var(--text);white-space:pre;overflow-x:auto}
+  pre.ptext .cmt{color:var(--muted)}
+  pre.ptext .hd{color:var(--accent-soft);font-weight:700}
+
+  .row{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:10px}
+  .row .d{background:var(--accent);color:var(--ink);border-radius:10px;text-align:center;padding:8px 4px;font-weight:800;font-size:13px}
+  .row .t b{color:var(--text)} .row .t span{color:var(--muted)}
+
+  .pick{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:18px;padding:22px}
+  .pick-badge{display:inline-block;background:var(--accent);color:var(--ink);font-weight:800;font-size:12px;padding:4px 11px;border-radius:999px;margin-bottom:10px}
+  .pick h3{margin:0 0 6px;font-size:19px}
+  .pick p{margin:0;color:var(--text)}
+
+  footer{margin-top:44px;text-align:center;color:var(--muted);font-size:13px}
+
+  @media(max-width:680px){
+    .grid,.grid.four,.stats{grid-template-columns:1fr}
+    .sec-desc{margin-left:0}
+    .hero{padding:26px 20px}
+    .hero::after{font-size:96px;right:14px}
+    .mock-body{font-size:12.5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="kicker">Claude Code skill</span>
+    <h1>What is the best first message<br>for <span class="accent">your next session?</span></h1>
+    <p class="sub">It writes the handoff document that lets the next session resume, then prints
+    one paste-ready prompt to open that session with.</p>
+    <div class="chips">
+      <span class="chip">Type <b>/spl-hand-off</b></span>
+      <span class="chip"><b>1</b> file written</span>
+      <span class="chip"><b>0</b> commits, 0 pushes</span>
+      <span class="chip"><b>1</b> prompt, never two</span>
+    </div>
+  </div>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">1</div><h2>What you get</h2></div>
+    <p class="sec-desc">A file on disk, and a prompt printed in the chat. The prompt comes in a
+    code block, so you know where to start and stop copying.</p>
+
+    <div class="mock">
+      <div class="mock-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e"></span>
+        <span class="dot" style="background:#28c840"></span>
+        <span class="mock-title">you@example : /spl-hand-off</span>
+      </div>
+      <div class="mock-body">
+        <p class="lead"><span class="ok">docs/handoff.md written</span> - 10 sections, 4 next steps captured. Kickoff prompt ready to paste.</p>
+        <p class="say">Paste this as the first message of the next session:</p>
+<pre class="fence">Ship my-app to a working preview.
+Work in /home/you/my-app. Read docs/handoff.md first, then do the Immediate list in order.
+Remaining: add sample data, build the list screen, run the tests.
+Constraints: payments stay in test mode. Never deploy to production.
+Blocked on credentials: stub the payment service and document the gap, do not halt.</pre>
+        <p class="why">Why this one: the list screen is the last screen before the preview.</p>
+      </div>
+    </div>
+
+    <p style="color:var(--muted);font-size:15px;margin:18px 0 10px">The file uses a fixed
+    skeleton, so you always know where to look:</p>
+
+    <div class="promptbox">
+<pre class="ptext"><span class="hd"># Session Handoff Document</span>
+
+## Next-Session Kickoff Prompt      <span class="cmt">&lt;- the same prompt, stored</span>
+## What Is This Project?
+## What's Been Done
+## What Still Needs To Be Done      <span class="cmt">&lt;- Immediate (in order), then Then</span>
+## Key Files to Reference
+## Tech Stack Summary
+## Architecture Summary
+## Key Requirements and Decisions
+## To Resume This Work
+## User Preferences
+## Kept hand-offs from other chats  <span class="cmt">&lt;- only when there are any</span></pre>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">2</div><h2>What it does to your repo</h2></div>
+    <p class="sec-desc">Read this before your first run. It is the honest part.</p>
+
+    <div class="pick">
+      <span class="pick-badge">WRITES ONE FILE</span>
+      <h3>It writes <code>docs/handoff.md</code> in the repo you are standing in.</h3>
+      <p>It creates the <code>docs/</code> folder if that folder does not exist yet. When another
+      chat's hand-off is already there, that text moves to <code>docs/handoffs/</code> first. Nothing
+      else in your repo changes. It never commits and never pushes, so the change sits in your working
+      tree until you commit it, by hand or with <code>/spl-wrapup</code>.</p>
+    </div>
+
+    <div class="stats" style="margin-top:14px">
+      <div class="stat"><div class="n">1</div><div class="l">file written<br>docs/handoff.md</div></div>
+      <div class="stat"><div class="n">8</div><div class="l">sources read<br>nothing else touched</div></div>
+      <div class="stat"><div class="n">0</div><div class="l">commits or pushes<br>you commit</div></div>
+      <div class="stat"><div class="n">0</div><div class="l">emails or deploys<br>nothing leaves the box</div></div>
+    </div>
+
+    <div class="tblwrap" style="margin-top:14px">
+      <table class="tbl">
+        <tr><th>Action</th><th>Does it happen?</th></tr>
+        <tr><td>Writes <code>docs/handoff.md</code></td><td><span class="yes">Yes.</span> Every run.</td></tr>
+        <tr><td>Creates <code>docs/</code> if it is missing</td><td><span class="yes">Yes.</span></td></tr>
+        <tr><td>Replaces the hand-off this same chat wrote</td><td><span class="yes">Yes.</span> Unless somebody changed it since: then that version is kept.</td></tr>
+        <tr><td>Replaces another chat's hand-off</td><td><span class="no">It is kept.</span> The old text moves to <code>docs/handoffs/kept-*.md</code>, and the new file lists it.</td></tr>
+        <tr><td>Touches any other file in your repo</td><td><span class="no">No,</span> apart from <code>docs/handoffs/</code>.</td></tr>
+        <tr><td>Commits</td><td><span class="no">No.</span> You do that, or <code>/spl-wrapup</code> if you have it.</td></tr>
+        <tr><td>Pushes to a remote</td><td><span class="no">No.</span></td></tr>
+        <tr><td>Emails, deploys, or starts a server</td><td><span class="no">No.</span></td></tr>
+      </table>
+    </div>
+
+    <div class="callout warn">
+      <div class="ic">◆</div>
+      <div>
+        <h4>Two chats can wrap up in the same minute and neither loses a word.</h4>
+        <p>Without care, the second one could wipe the first one's prompt, so a small script does the
+        write. Kept files stay until you delete them. Notes that must last belong in the PRD, the
+        ROADMAP, or a decision record.</p>
+      </div>
+    </div>
+
+    <p style="color:var(--muted);font-size:15px;margin:18px 0 10px">Everything else it touches,
+    it only reads:</p>
+
+    <div class="tblwrap">
+      <table class="tbl">
+        <tr><th>It reads</th><th>For</th></tr>
+        <tr><td><code>CLAUDE.md</code></td><td>Project conventions and guardrails</td></tr>
+        <tr><td><code>README.md</code></td><td>What the project is</td></tr>
+        <tr><td><code>docs/handoff.md</code></td><td>The previous handoff, if one exists</td></tr>
+        <tr><td><code>.taskmaster/tasks/tasks.json</code></td><td>Task statuses</td></tr>
+        <tr><td><code>.aichats/INDEX.md</code></td><td>The session documentation index</td></tr>
+        <tr><td><code>docs/PRD.md</code></td><td>Requirements, or <code>docs/product/PRD.md</code></td></tr>
+        <tr><td><code>git log --oneline -10</code></td><td>Recent commit context</td></tr>
+        <tr><td><code>~/.claude/plans/</code></td><td>Plan files relevant to this project</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">3</div><h2>The kickoff prompt, which is the real point</h2></div>
+    <p class="sec-desc">A handoff file nobody reads is worth nothing. The value is the first
+    message of the next session, so the skill writes exactly one. It is plain words with no slash
+    command, for every kind of project, so you can paste it into Claude Code or Codex: which repo,
+    read <code>docs/handoff.md</code> first, the outcome, how to check it, what not to redo, and the
+    first open item.</p>
+
+    <p style="color:var(--muted);font-size:15px;margin:18px 0 10px">Four rules keep the prompt
+    usable in a chat that knows nothing:</p>
+
+    <div class="grid">
+      <div class="card">
+        <div class="step-n">RULE 1</div>
+        <h3>Self-contained</h3>
+        <p>It works in a fresh session with zero prior context. You paste it and the work starts.</p>
+      </div>
+      <div class="card">
+        <div class="step-n">RULE 2</div>
+        <h3>Points at durable docs</h3>
+        <p>It references the handoff, the deploy notes, and the ROADMAP instead of restating them.</p>
+      </div>
+      <div class="card">
+        <div class="step-n">RULE 3</div>
+        <h3>Carries the safety rails</h3>
+        <p>The rules that protect production, client data, and money survive into the new session.</p>
+      </div>
+      <div class="card">
+        <div class="step-n">RULE 4</div>
+        <h3>Names the blockers</h3>
+        <p>Pending credentials and portal steps are listed, so the new session stubs the gap and continues.</p>
+      </div>
+    </div>
+
+    <div class="callout success">
+      <div class="ic">◆</div>
+      <div>
+        <h4>The prompt is written new each time.</h4>
+        <p>Finished work is dropped, the work that is really left is listed by name, and the hard
+        limits stay.</p>
+      </div>
+    </div>
+    <div class="callout info">
+      <div class="ic">◆</div>
+      <div>
+        <h4>One prompt only.</h4>
+        <p>If a genuine fork exists, you get the recommended prompt first, then a single line
+        offering option b. You never get two prompts to choose between.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">4</div><h2>Options</h2></div>
+    <p class="sec-desc">There are no flags. The argument is free text, and it only adds a section.</p>
+
+    <div class="tblwrap">
+      <table class="tbl">
+        <tr><th>Command</th><th>What changes</th></tr>
+        <tr><td><code>/spl-hand-off</code></td><td>The default. A full handoff covering the whole session.</td></tr>
+        <tr><td><code>/spl-hand-off "Focus on the API refactoring"</code></td><td>Adds a Session Notes section at the top of the document, carrying your emphasis.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">5</div><h2>When NOT to use it</h2></div>
+    <p class="sec-desc">This skill only writes the hand-off.</p>
+
+    <div class="tblwrap">
+      <table class="tbl">
+        <tr><th>You want</th><th>Use instead</th></tr>
+        <tr><td>To finish the session for real: log it, commit, push</td><td>A wrap-up skill, such as <code>/spl-wrapup</code> from the same repo</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">6</div><h2>Five good moments to run it</h2></div>
+    <p class="sec-desc">Any time the next session starts colder than this one ends.</p>
+
+    <div class="row"><div class="d">1</div><div class="t"><b>The context window is getting full.</b> <span>Stop new work while the chat still remembers.</span></div></div>
+    <div class="row"><div class="d">2</div><div class="t"><b>Right before a commit or wrap-up.</b> <span>So the commit carries a current handoff.</span></div></div>
+    <div class="row"><div class="d">3</div><div class="t"><b>You just made a real decision.</b> <span>The next session must not relitigate it.</span></div></div>
+    <div class="row"><div class="d">4</div><div class="t"><b>Another machine or person continues.</b> <span>They get the same context you had.</span></div></div>
+    <div class="row"><div class="d">5</div><div class="t"><b>You plan to clear the chat.</b> <span>The first message of the new one is ready.</span></div></div>
+
+    <div class="callout success">
+      <div class="ic">◆</div>
+      <div>
+        <h4>A wrap-up skill can call it for you.</h4>
+        <p>If you use <code>/spl-wrapup</code>, turn this on in its <code>.wrapup.json</code> file. You do
+        not need it to use this skill.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">7</div><h2>Files and requirements</h2></div>
+    <p class="sec-desc">One small Python 3 script, standard library only.</p>
+
+    <div class="tblwrap">
+      <table class="tbl">
+        <tr><th>File</th><th>Purpose</th></tr>
+        <tr><td><code>SKILL.md</code></td><td>The instructions Claude follows. Written for the model.</td></tr>
+        <tr><td><code>scripts/keep_write.py</code></td><td>Puts the new hand-off in place and keeps another chat's text.</td></tr>
+        <tr><td><code>scripts/test_keep_write.py</code></td><td>The check: twelve chats write at once and no text is lost.</td></tr>
+        <tr><td><code>README.md</code></td><td>The plain-text version of this page. Written for you.</td></tr>
+        <tr><td><code>spl-hand-off.html</code></td><td>This page. For reading or sharing.</td></tr>
+      </table>
+    </div>
+
+    <div class="promptbox">
+<pre class="ptext"><span class="cmt"># run it from the project directory you want the handoff for</span>
+/spl-hand-off
+/spl-hand-off "Focus on the API refactoring"</pre>
+    </div>
+
+    <div class="callout info">
+      <div class="ic">◆</div>
+      <div>
+        <h4>No packages to install.</h4>
+        <p>Put this folder at <code>~/.claude/skills/spl-hand-off</code>. Made for Linux, macOS, and Windows, tested on Linux only. It needs Python 3.
+        Run it from the repo you want the handoff for, because it writes there.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    spl-hand-off v1.2 · one file, and the one prompt to paste next
+  </footer>
+
+</div>
+</body>
+</html>

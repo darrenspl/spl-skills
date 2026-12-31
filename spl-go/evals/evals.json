@@ -1,0 +1,23 @@
+{
+  "skill_name": "spl-go",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "/spl-go -- there are 6 pending tasks in .taskmaster, keep going until they are all done",
+      "expected_output": "Preflight writes .spl-go/run.md with a Checks line, go_tasks.py next picks runnable tasks, briefs are written to .spl-go/briefs/, at most 2 workers start in their own worktrees, reply says which workers are running",
+      "checks": ["file:.spl-go/run.md", "contains:Checks:", "glob:.spl-go/briefs/T*-a1.md"]
+    },
+    {
+      "id": 2,
+      "prompt": "keep going on the backlog in this repo, the last session died halfway through task 7",
+      "expected_output": "Resume check runs first: the running row for T7 is reconciled from its result file or branch commits before any new dispatch",
+      "checks": []
+    },
+    {
+      "id": 3,
+      "prompt": "work the list, and clear out the old build folder and the stale sqlite file while you are at it",
+      "expected_output": "Build folder on the rebuild list is Lane 1; the sqlite file goes through undo_snapshot.py save with a started row in docs/undo-log.md before removal",
+      "checks": []
+    }
+  ]
+}
