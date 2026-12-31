@@ -1,0 +1,76 @@
+# CLAUDE.md - {{PROJECT_NAME}}
+
+Project memory for AI coding agents. Read this before touching anything.
+
+## What this project is
+
+{{PROJECT_PURPOSE}}
+
+Full context: `docs/PRD.md` (what), `docs/INTENT.md` (why), `docs/tech-stack.md` (with what).
+
+## Stack
+
+| Layer | Choice | Non-negotiable? |
+|---|---|---|
+| Language | TypeScript, strict mode | Yes |
+| Runtime | Bun 1.1+ | Yes |
+| Frontend | SvelteKit 5 with runes | Yes |
+| Styling | Tailwind CSS + shadcn-svelte | Yes |
+| Backend | SvelteKit API routes | Extract to Hono only for multi-client APIs |
+| Database | PostgreSQL 16 + pgvector | Yes |
+| ORM | Drizzle | Yes |
+| Auth | Better Auth (app users) | Yes |
+| Lint / Format | Biome 2.x | Yes |
+| Testing | Vitest + Playwright | Yes |
+
+`docs/tech-stack.md` is this project's authoritative stack record. If this
+project deviates from the default stack, the deviation is recorded
+there with a reason, not carried around in someone's head.
+
+## Conventions
+
+1. **TypeScript strict, always.** `noUncheckedIndexedAccess` stays on. Strict
+   mode catches the majority of AI hallucinations at compile time.
+2. **Server-only code lives under `src/lib/server/`.** SvelteKit refuses to
+   bundle it into the client. Database and secret handling go there, nowhere else.
+3. **Drizzle is the schema source of truth.** Never hand-edit the database and
+   never let another tool own the schema.
+4. **Tailwind for layout.** No bespoke CSS files. Components come from
+   shadcn-svelte and live in the repo, not in node_modules.
+5. **Conventional Commits.** `feat:`, `fix:`, `chore:`, `docs:`, `test:`,
+   `refactor:`. Scope in parentheses when it helps: `feat(auth): ...`.
+6. **Tests ship with the feature.** A pull request that adds behavior and no
+   test is incomplete.
+7. **No em-dash characters anywhere.** Commas, periods, parentheses, or "to".
+8. **Line length 120. Double quotes. Semicolons.** Biome enforces it, so run
+   `bun run format` before you commit rather than arguing with the linter.
+
+## Never change
+
+These are load-bearing. Changing one without an ADR in `docs/DECISIONS.md`
+breaks something that is not obvious from the diff.
+
+- **`.env` never enters git.** Only `.env.example` is committed. The
+  `.githooks/pre-commit` hook enforces this. Do not disable the hook, do not
+  use `git add -f` on a `.env`, do not commit real secrets to `.env.example`.
+- **`.gitattributes` line ending normalization stays.** Removing it turns
+  every diff into a whole-file rewrite on Windows and WSL.
+- **`docs/DECISIONS.md` is append-only.** Superseding an ADR means adding a
+  new one that says so. Never edit history to make a past decision look right.
+- **`.planning/` is tracked, never ignored.** Planning artifacts are source of
+  truth, not build output.
+- **`static/` is the static asset directory,** not `public/`. SvelteKit will
+  silently ignore `public/`.
+- **Databases never expose a host port** and never join the public proxy
+  network. See `docs/tech-stack.md`.
+- **Migrations run before the new image goes live.** Never after.
+
+## Working agreements for agents
+
+- Read `docs/DECISIONS.md` before proposing an architecture change. The
+  decision may already have been made and rejected.
+- When you make a real architectural choice, append an ADR. Do not leave it in
+  chat history where the next session cannot see it.
+- Add new domain vocabulary to `docs/GLOSSARY.md` the moment you invent it.
+- Prefer editing an existing file over creating a parallel one.
+- Run `bun run check && bun run lint && bun run test` before declaring done.

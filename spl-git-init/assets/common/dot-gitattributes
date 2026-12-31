@@ -1,0 +1,28 @@
+# Normalize line endings on the way into the repository. Without this, a
+# Windows or WSL checkout rewrites every line of every file it touches and
+# turns each diff into a full-file replacement.
+* text=auto eol=lf
+
+# Files that must keep LF regardless of platform, because a CRLF breaks them.
+*.sh        text eol=lf
+*.bash      text eol=lf
+Dockerfile* text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+
+# Binary. Never diff, never normalize.
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.ico       binary
+*.webp      binary
+*.woff      binary
+*.woff2     binary
+*.pdf       binary
+*.zip       binary
+
+# Lockfiles are generated. Collapse them in diffs and pull requests.
+bun.lockb   binary
+bun.lock    linguist-generated=true -diff
+package-lock.json linguist-generated=true -diff

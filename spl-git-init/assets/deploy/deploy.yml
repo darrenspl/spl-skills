@@ -1,0 +1,36 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H ${{ secrets.DEPLOY_HOST }} >> ~/.ssh/known_hosts
+
+      # Migrations run BEFORE the new image goes live. If this step fails,
+      # the job stops here and a human reviews before anything is retried.
+      - name: Deploy
+        run: |
+          ssh ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }} << 'REMOTE'
+            set -euo pipefail
+            cd /opt/{{PROJECT_SLUG}}
+            git pull origin main
+            docker compose pull
+            docker compose run --rm {{PROJECT_SLUG}} bun run db:migrate
+            docker compose up -d --remove-orphans
+            docker image prune -f
+          REMOTE

@@ -1,0 +1,64 @@
+# Contributing to {{PROJECT_NAME}}
+
+## Before you start
+
+```bash
+bun install
+cp .env.example .env
+bun run check && bun run lint && bun run test
+```
+
+If that sequence is not green on a fresh clone, fix that first. Everything
+else waits.
+
+## Branches
+
+- `main` is always deployable. Never commit directly to it for anything
+  larger than a typo.
+- Branch names: `feat/short-slug`, `fix/short-slug`, `chore/short-slug`.
+- Rebase onto `main` before opening a pull request. Merge commits from
+  `main` into a feature branch make the history unreadable.
+
+## Commits
+
+Conventional Commits, present tense, no trailing period.
+
+```
+feat(auth): add passwordless email login
+fix(db): correct pgvector index operator class
+docs(readme): document the db:studio script
+chore(deps): bump drizzle-orm to 0.36
+```
+
+Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `perf`.
+
+Commit the smallest change that makes sense on its own. A commit that touches
+nine unrelated things cannot be reverted.
+
+## Before you push
+
+| Check | Command |
+|---|---|
+| Types | `bun run check` |
+| Lint and format | `bun run lint` |
+| Unit tests | `bun run test` |
+| End to end | `bun run test:e2e` |
+
+CI runs the same commands. Running them locally saves you a round trip.
+
+## Secrets
+
+Never commit `.env`. Never put a real key in `.env.example`. The pre-commit
+hook blocks both, and it is not there to be worked around. If the hook fires,
+the hook is right.
+
+## Decisions
+
+Made an architectural call? Append an ADR to `docs/DECISIONS.md` in the same
+pull request that implements it. A decision that only exists in a chat log
+did not happen.
+
+## New vocabulary
+
+Invented a term? Add it to `docs/GLOSSARY.md`. The person reading this in six
+months is you, and you will not remember.

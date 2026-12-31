@@ -1,0 +1,93 @@
+# ---------------------------------------------------------------------------
+# Secrets. Nothing in this block is ever negotiable.
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+!**/public.key
+secrets/
+credentials.json
+
+# ---------------------------------------------------------------------------
+# Dependencies
+# ---------------------------------------------------------------------------
+node_modules/
+.pnp
+.pnp.js
+bun.lockb.bak
+
+# ---------------------------------------------------------------------------
+# Build output
+# ---------------------------------------------------------------------------
+build/
+dist/
+.svelte-kit/
+.output/
+.vercel/
+.netlify/
+*.tsbuildinfo
+
+# ---------------------------------------------------------------------------
+# Test and coverage artifacts
+# ---------------------------------------------------------------------------
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+playwright/.cache/
+blob-report/
+
+# ---------------------------------------------------------------------------
+# Caches
+# ---------------------------------------------------------------------------
+.cache/
+.turbo/
+.vite/
+.eslintcache
+.biome-cache/
+
+# ---------------------------------------------------------------------------
+# Python (only relevant if this project grows a CLI or an ML layer)
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+
+# ---------------------------------------------------------------------------
+# Editors and operating systems
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# ---------------------------------------------------------------------------
+# Logs and scratch
+# ---------------------------------------------------------------------------
+*.log
+npm-debug.log*
+yarn-error.log*
+logs/
+tmp/
+nul
+tmpclaude-*
+
+# ---------------------------------------------------------------------------
+# DELIBERATELY TRACKED. Do not add these. Ever.
+#   .planning/   Planning artifacts are source of truth, not build output.
+#   docs/        Documentation is the persistent memory layer.
+#   .aichats/    Session logs. They are the project's institutional memory.
+#   CLAUDE.md    Project memory for AI agents.
+# If any of these show up "missing" on another machine, the cause is an
+# unpushed branch, never a deliberate ignore.
+# ---------------------------------------------------------------------------

@@ -1,0 +1,70 @@
+# Architecture Decision Log - {{PROJECT_NAME}}
+
+Append-only. Newest entry at the bottom. To reverse a decision, add a new ADR
+that supersedes the old one. Never edit a past entry to make it look correct.
+
+Each entry answers four questions: what did we decide, why, what did we give
+up, and what would make us change our mind.
+
+---
+
+## ADR-0001: Adopt the the default stack as this project's baseline
+
+- **Date:** {{DATE}}
+- **Status:** Accepted
+
+### Context
+
+This project needs a technology stack. Picking every layer from scratch costs
+days of deliberation before a line of product code exists, and at the start of
+a project you have the least information you will ever have to decide with.
+
+### Decision
+
+Adopt the default stack wholesale as the starting point:
+TypeScript strict on Bun, SvelteKit 5, PostgreSQL 16 with pgvector, Drizzle,
+Better Auth, Biome, Vitest and Playwright, Caddy and Docker
+Compose. The per-project record lives in `docs/tech-stack.md`.
+
+### Consequences
+
+- No stack deliberation blocking the first commit. The table is a usable
+  answer on day one.
+- The defaults are opinionated and carry real constraints, most obviously
+  self-hosting and PostgreSQL for both relational and vector data. Inheriting
+  them without reading them means inheriting the constraints too.
+- Changing a layer is expected, not a failure. Changing one *silently* is the
+  failure, and it is the one this log exists to prevent.
+- Anyone who picked a different stack for good reasons should replace this ADR
+  with one that records their actual decision. An ADR that describes a choice
+  nobody made is worse than no ADR.
+
+### What would change our mind
+
+A requirement the stack genuinely cannot serve: a mandated cloud provider, a
+scale beyond what pgvector handles (roughly 50M vectors), or a client
+contract that forbids self-hosting.
+
+---
+
+## ADR-0002: <title>
+
+- **Date:** YYYY-MM-DD
+- **Status:** Proposed | Accepted | Superseded by ADR-NNNN
+
+### Context
+
+<!-- What forces are at play? What makes this a decision rather than an
+     obvious default? -->
+
+### Decision
+
+<!-- What we are doing, stated in the active voice. -->
+
+### Consequences
+
+<!-- What gets easier. What gets harder. What we are now committed to. -->
+
+### What would change our mind
+
+<!-- The specific evidence that would make us revisit this. -->

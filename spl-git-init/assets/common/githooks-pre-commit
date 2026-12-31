@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Pre-commit gate. Installed by spl-git-init via core.hooksPath=.githooks.
+#
+# It blocks the two mistakes that are expensive to undo:
+#   1. committing a real .env file
+#   2. committing something that looks like a live credential
+#
+# If this hook fires, the hook is right. Fix the commit, do not bypass it.
+set -euo pipefail
+
+fail=0
+staged=$(git diff --cached --name-only --diff-filter=ACM)
+
+if [ -z "$staged" ]; then
+    exit 0
+fi
+
+# --- 1. Env files ----------------------------------------------------------
+while IFS= read -r f; do
+    case "$f" in
+        .env|.env.*|*/.env|*/.env.*)
+            case "$f" in
+                *.example|*.sample|*.template) ;;
+                *)
+                    echo "BLOCKED: $f is a real env file and must never be committed."
+                    fail=1
+                    ;;
+            esac
+            ;;
+    esac
+done <<< "$staged"
+
+# --- 2. Obvious live credentials ------------------------------------------
+patterns='(sk-[A-Za-z0-9]{20,}|sk-ant-[A-Za-z0-9-]{20,}|ghp_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)'
+while IFS= read -r f; do
+    [ -f "$f" ] || continue
+    if git diff --cached -U0 -- "$f" | grep -qE "^\+.*$patterns"; then
+        echo "BLOCKED: $f contains what looks like a live credential."
+        fail=1
+    fi
+done <<< "$staged"
+
+# --- 3. Formatting, only once the toolchain is actually installed ---------
+# Deliberately silent on a fresh clone: dependencies are not installed yet,
+# and a hook that blocks the very first commit is a hook people disable.
+if [ -x node_modules/.bin/biome ]; then
+    if ! node_modules/.bin/biome check . >/dev/null 2>&1; then
+        echo "BLOCKED: biome check failed. Run 'bun run format' then stage again."
+        fail=1
+    fi
+fi
+
+if [ "$fail" -ne 0 ]; then
+    echo ""
+    echo "Commit rejected by .githooks/pre-commit."
+    exit 1
+fi
+
+exit 0

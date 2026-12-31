@@ -1,0 +1,132 @@
+# Tech Stack - {{PROJECT_NAME}}
+
+> **This file is authoritative for THIS project, and nothing else is.**
+>
+> It starts as a copy of a *default*, not a mandate. The table below is a
+> known-good set of choices that work well together, put here so a new project
+> is not blocked on a week of stack deliberation. It is a starting point you
+> are expected to edit.
+>
+> Change any row you have a reason to change. Your employer standardizes on
+> React, your team already runs MySQL, your client requires AWS: all real
+> reasons, all fine. The only rule is that a change gets **written down** in
+> [Changes from the default](#changes-from-the-default) with a matching ADR in
+> [DECISIONS.md](DECISIONS.md). Six months from now, nobody can tell a
+> deliberate choice from an accident unless you wrote it down.
+
+| Field | Value |
+|---|---|
+| Based on | the `/spl-git-init` default stack |
+| Seeded | {{DATE}} |
+| Last reviewed | {{DATE}} |
+| Status | Authoritative for {{PROJECT_SLUG}} |
+
+---
+
+## The stack
+
+| Layer | Technology | Why this one |
+|---|---|---|
+| Language | TypeScript (strict) | Type safety catches AI hallucinations at compile time |
+| Runtime | Bun 1.1+ | Roughly 20x faster scripts, all in one tooling |
+| Frontend | SvelteKit 5 (runes) | 35% faster rendering, 60 to 80% smaller bundles than React |
+| Styling | Tailwind CSS + shadcn-svelte | Utility first, AI generates it reliably, components live in the repo |
+| Backend | SvelteKit API routes | Default. Extract to Hono only for a genuine multi-client API |
+| Database | PostgreSQL 16 + pgvector | Relational and vector in one database |
+| ORM | Drizzle | Native pgvector, zero codegen, SQL-like syntax |
+| DB admin UI | Drizzle Studio (dev), pgAdmin (prod) | Schema-aware locally, full admin in production |
+| App auth | Better Auth | TypeScript first, native SvelteKit and Drizzle support |
+| Infra SSO | Authentik | OAuth2 / OIDC across self-hosted tools |
+| AI / LLM | OpenRouter (primary), Ollama (local) | Multi-model routing, no vendor lock |
+| Cache / queue | Valkey + BullMQ | Redis compatible, open governance |
+| Reverse proxy | Caddy v2 | Automatic HTTPS, simple config, zero downtime reload |
+| CI/CD | GitHub Actions syntax | Workflows in `.github/workflows` run on GitHub, Forgejo, and Gitea unchanged, so this row does not pin you to a git host |
+| Deployment | SSH + Docker Compose | `git push` and the runner does the rest |
+| Observability | Grafana + Loki + Prometheus + Uptime Kuma + GlitchTip | Roughly 2 GB total |
+| Testing | Vitest (unit) + Playwright (e2e) | Fast, TypeScript native, good AI comprehension |
+| Lint / format | Biome 2.x | One tool, 120 char lines, double quotes, semicolons |
+
+## Minimum versions
+
+| Tool | Minimum |
+|---|---|
+| Bun | 1.1 |
+| Node.js | 22 |
+| PostgreSQL | 16 |
+| TypeScript | 5.5 |
+| Biome | 2.0 |
+| SvelteKit | 2.0 |
+| Svelte | 5.0 |
+| Caddy | 2.8 |
+| Docker | 26 |
+| Docker Compose | 2.27 |
+
+## Principles behind these defaults
+
+These explain *why* the table looks the way it does. They are the defaults'
+principles, not laws of software. If your context contradicts one, your
+context wins. Replace the list with the principles your project actually
+runs on.
+
+1. Self-hosted first. Minimize external SaaS and recurring cost.
+2. Open source mandatory. Nothing that can be rug-pulled.
+3. TypeScript everywhere in web and server code.
+4. Data sovereignty. User data stays on infrastructure we control.
+5. No vendor lock-in. Data exportable, standards-based APIs.
+6. AI-first from day one. `CLAUDE.md` in the project root.
+7. Monolith first, with a documented extraction path.
+8. Loosely coupled services that can be swapped independently.
+9. Built as if it will be multi-tenant, from the first commit.
+10. Documentation is the persistent memory layer between sessions.
+
+## Deployment hard rules
+
+1. `.env` files never enter git.
+2. Every container has an explicit `container_name`. Service names do not
+   resolve across Compose projects on a shared external network.
+3. Databases never join the public proxy network and never expose a host port.
+4. Migrations run BEFORE the new image goes live.
+5. Image tags are pinned. `latest` is for prototypes only.
+6. Secrets are generated per service. No shared passwords.
+7. Backups are `pg_dump`. Not the git host's built-in backup.
+8. Reload Caddy, never restart it.
+9. The CI runner uses a dedicated SSH key, never a personal one.
+10. A deploy that fails mid-migration stops and waits for a human.
+
+## Changes from the default
+
+Every row is a deliberate, documented change to the default table above. An
+empty table means this project kept the defaults as they shipped, which is
+also a decision, just an unremarkable one.
+
+| Layer | Default | This project uses | Reason | ADR |
+|---|---|---|---|---|
+| | | | | |
+
+## Rejected for this project
+
+Things **you** considered and turned down, so they do not get re-proposed
+every few months. This starts empty on purpose: a rejection is only worth
+recording once you have actually weighed the tool against this project.
+
+Write the reason, not just the verdict. "Too slow" ages badly. "Rejected
+because our p95 budget is 200ms and it added 340ms in the spike on
+2026-07-29" tells the next person whether the reason still holds.
+
+| Tool | Why not |
+|---|---|
+| | |
+
+## The new tool filter
+
+Before adding anything to this table, answer all five:
+
+1. What layer is it? If it does not fit the architecture, it is solving a
+   problem this project does not have.
+2. Does it replace something already chosen? If so, that decision was already
+   made. Do not relitigate without new evidence.
+3. Have we actually hit the problem it solves? If not, it is premature.
+4. Does it fit the principles above, whichever ones you kept?
+5. What does it cost in RAM and operational attention?
+
+If it passes all five, add an ADR, then add the row here.

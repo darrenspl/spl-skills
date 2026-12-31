@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>spl-tech-stack - The Solo Stack</title>
+<style>
+:root{
+  --bg:#0d1117; --glow-1:#123a35; --glow-2:#0f2a33;
+  --surface:#161d2b; --surface-2:#1c2536; --line:#2a3648;
+  --accent:#2dd4a7; --accent-soft:#8fe8d0; --accent-2:#f0b429;
+  --text:#e6edf5; --muted:#9aa7b8;
+  --success:#3fb950; --warn:#f0b429; --info:#58a6ff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--text); line-height:1.6;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(1100px 640px at 82% -8%, var(--glow-1) 0%, transparent 55%),
+    radial-gradient(820px 560px at -8% 8%, var(--glow-2) 0%, transparent 52%),
+    var(--bg);
+}
+.wrap{max-width:1000px;margin:0 auto;padding:34px 20px 80px}
+a{color:var(--accent-soft)}
+
+.hero{background:linear-gradient(135deg,var(--surface-2),var(--surface));border:1px solid var(--line);border-radius:22px;padding:34px 30px;position:relative;overflow:hidden}
+.hero .glyph{position:absolute;right:18px;top:-6px;font-size:120px;opacity:.07;line-height:1;pointer-events:none}
+.kicker{display:inline-block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--accent-2);background:color-mix(in srgb,var(--accent-2) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent-2) 34%,transparent);padding:5px 12px;border-radius:999px}
+.hero h1{font-size:clamp(26px,4vw,36px);line-height:1.14;margin:16px 0 8px;letter-spacing:-.5px}
+.hero h1 .accent{color:var(--accent-soft)}
+.sub{color:var(--muted);font-size:16px;max-width:640px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+.chip{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600}
+.chip b{color:var(--accent-2)}
+
+section{margin-top:38px}
+.sec-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.sec-num{flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent);color:#10121a;font-weight:800;display:grid;place-items:center;font-size:15px}
+h2{font-size:22px;margin:0;letter-spacing:-.3px}
+.sec-desc{color:var(--muted);font-size:14.5px;margin:2px 0 18px 42px}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid.two{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{margin:0 0 6px;font-size:16px}
+.card p{margin:0;color:var(--muted);font-size:14px}
+
+.callout{display:flex;gap:14px;border:1px solid var(--line);border-left-width:4px;border-radius:12px;padding:14px 16px;margin:12px 0}
+.callout .ic{font-size:20px;line-height:1.3;flex:none}
+.callout h4{margin:0 0 3px;font-size:15px}
+.callout p{margin:0;color:var(--muted);font-size:14px}
+.callout.info{border-left-color:var(--info);background:color-mix(in srgb,var(--info) 8%,transparent)}
+.callout.success{border-left-color:var(--success);background:color-mix(in srgb,var(--success) 8%,transparent)}
+.callout.warn{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 9%,transparent)}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:22px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.stat .n{font-size:30px;font-weight:800;color:var(--accent-soft);line-height:1}
+.stat .l{color:var(--muted);font-size:12.5px;margin-top:6px}
+
+.tbl{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tbl th{background:var(--surface-2);text-align:left;padding:11px 14px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-2)}
+.tbl td{padding:11px 14px;border-top:1px solid var(--line);font-size:14px;color:var(--text)}
+.tbl tr:nth-child(even) td{background:color-mix(in srgb,var(--surface) 50%,transparent)}
+.tbl td code,.tbl th code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;color:var(--accent-soft)}
+
+.row{display:grid;grid-template-columns:66px 1fr;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:10px}
+.row .d{background:var(--accent);color:#10121a;border-radius:10px;text-align:center;padding:8px 4px;font-weight:800;font-size:12px}
+.row .t{font-size:14.5px}
+.row .t b{color:var(--text)}
+.row .t span{color:var(--muted)}
+
+.promptbox{position:relative;margin:10px 0}
+pre.ptext{margin:0;background:color-mix(in srgb,var(--bg) 55%,#000);border:1px solid var(--line);border-radius:12px;padding:15px 16px;padding-right:74px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.6;color:var(--text);white-space:pre-wrap;word-wrap:break-word}
+button.copy{position:absolute;top:9px;right:9px;background:var(--accent);color:#10121a;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer}
+button.copy.done{background:var(--success)}
+
+.pick{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:18px;padding:22px}
+.pick-badge{display:inline-block;background:var(--accent);color:#10121a;font-weight:800;font-size:12px;padding:4px 11px;border-radius:999px;margin-bottom:10px}
+.pick h3{margin:0 0 8px;font-size:18px}
+.pick p{margin:0 0 10px;color:var(--muted);font-size:14.5px}
+.pick p:last-child{margin-bottom:0}
+
+.quote{border-left:4px solid var(--accent-2);background:color-mix(in srgb,var(--accent-2) 7%,transparent);border-radius:0 12px 12px 0;padding:16px 20px;font-size:16px;margin:18px 0}
+
+footer{margin-top:52px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:22px}
+footer b{color:var(--accent-soft)}
+
+@media(max-width:680px){
+  .grid,.grid.two{grid-template-columns:1fr}
+  .sec-desc{margin-left:0}
+  .hero{padding:26px 20px}
+  .hero .glyph{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="glyph">🧱</div>
+  <span class="kicker">Claude Code Skill · Stack Recommendation</span>
+  <h1>Decide your stack once, write it down, and <span class="accent">stop deciding it again</span></h1>
+  <p class="sub">A recommended technology stack for a solo developer or a small team, with the reason next to every pick and an alternative you are expected to consider. The skill writes your project's real choices into <code>docs/tech-stack.md</code>, so your AI assistant reads them in every future session.</p>
+  <div class="chips">
+    <span class="chip">Command: <b>/spl-tech-stack</b></span>
+    <span class="chip">Version: <b>1.0</b></span>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="n">~800</div><div class="l">lines of reference</div></div>
+    <div class="stat"><div class="n">18</div><div class="l">layers covered</div></div>
+    <div class="stat"><div class="n">0</div><div class="l">mandates</div></div>
+    <div class="stat"><div class="n">$21+</div><div class="l">per month, one server</div></div>
+  </div>
+</header>
+
+<section>
+  <div class="sec-head"><div class="sec-num">0</div><h2>⚠️ Read this before anything else</h2></div>
+  <p class="sec-desc">It changes how you should read every table on this page.</p>
+  <div class="callout warn">
+    <div class="ic">🧭</div>
+    <div>
+      <h4>These are recommendations, not rules</h4>
+      <p>If your employer runs React, use React. If your team is on AWS, use AWS. If you already know Django and want to ship this weekend, ship it in Django. The skill writes your choice down, notes that it differs, and moves on. No argument, no lecture.</p>
+    </div>
+  </div>
+  <div class="quote">
+    The thing being taught is not "use PostgreSQL". It is <b>have a default, write it down, and stop spending your attention there.</b> The specific tools will be different in three years. The habit will not be.
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">1</div><h2>🚀 Quick start</h2></div>
+  <p class="sec-desc">Three commands cover almost everything you will do with this skill.</p>
+  <div class="promptbox">
+    <pre class="ptext">/spl-tech-stack</pre>
+    <button class="copy" onclick="copyBox(this)">Copy</button>
+  </div>
+  <p style="color:var(--muted);font-size:14.5px">Prints a one-screen summary. Then, inside a project, write the decisions into the repo:</p>
+  <div class="promptbox">
+    <pre class="ptext">/spl-tech-stack apply</pre>
+    <button class="copy" onclick="copyBox(this)">Copy</button>
+  </div>
+  <p style="color:var(--muted);font-size:14.5px">And to understand any single pick, with its reason and its alternatives:</p>
+  <div class="promptbox">
+    <pre class="ptext">/spl-tech-stack why database</pre>
+    <button class="copy" onclick="copyBox(this)">Copy</button>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">2</div><h2>🧱 The short version</h2></div>
+  <p class="sec-desc">Twelve layers, one line each. The full reasoning for every row lives in the bundled reference file.</p>
+  <div style="overflow-x:auto">
+  <table class="tbl">
+    <tr><th>Layer</th><th>Recommended</th><th>Would swap for</th></tr>
+    <tr><td>Language</td><td><b>TypeScript</b>, strict mode</td><td>Python for data or machine learning work</td></tr>
+    <tr><td>Runtime</td><td><b>Bun</b> 1.1+</td><td>Node.js 22+ when a library will not cooperate</td></tr>
+    <tr><td>Frontend</td><td><b>SvelteKit 5</b> + Tailwind + shadcn</td><td>React or Next.js if your job requires it</td></tr>
+    <tr><td>Backend</td><td><b>SvelteKit API routes</b></td><td>Hono or FastAPI when several clients share one API</td></tr>
+    <tr><td>Database</td><td><b>PostgreSQL 16</b> + pgvector</td><td>SQLite for a local tool</td></tr>
+    <tr><td>ORM</td><td><b>Drizzle</b></td><td>Prisma if the project has no vectors</td></tr>
+    <tr><td>Auth</td><td><b>Better Auth</b></td><td>Auth.js or Clerk</td></tr>
+    <tr><td>AI gateway</td><td><b>OpenRouter</b>, Ollama for local</td><td>Anthropic or OpenAI directly</td></tr>
+    <tr><td>Deployment</td><td><b>Docker Compose + Caddy</b> on one server</td><td>Vercel, Railway, Render, or Fly.io</td></tr>
+    <tr><td>Testing</td><td><b>Vitest + Playwright</b></td><td>Jest and Cypress, just slower</td></tr>
+    <tr><td>Lint and format</td><td><b>Biome</b></td><td>ESLint plus Prettier</td></tr>
+    <tr><td>Git and CI</td><td><b>Forgejo</b> or <b>GitHub</b></td><td>Either. Pick one and stop thinking about it</td></tr>
+  </table>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">3</div><h2>🎯 The two rows that carry the most weight</h2></div>
+  <p class="sec-desc">If you take nothing else from the reference, take these two.</p>
+  <div class="grid two">
+    <div class="pick">
+      <span class="pick-badge">Pick 1</span>
+      <h3>Strict TypeScript</h3>
+      <p>When an AI assistant invents a property that does not exist, or forgets a value can be null, strict mode fails the build. Without it, production fails instead.</p>
+      <p>This is the single highest-value line in the whole reference, and it costs you one config file.</p>
+    </div>
+    <div class="pick">
+      <span class="pick-badge">Pick 2</span>
+      <h3>PostgreSQL with pgvector</h3>
+      <p>Your rows and your AI embeddings live in one database. One thing to back up, one to monitor, one to learn.</p>
+      <p>A single query can join user records against semantic similarity. Most projects need embeddings eventually.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">4</div><h2>📝 Why write the stack down at all</h2></div>
+  <p class="sec-desc">Three reasons, in the order they will actually matter to you.</p>
+  <div class="grid">
+    <div class="card">
+      <h3>Your assistant reads it</h3>
+      <p>A <code>docs/tech-stack.md</code> in the repo means every future session starts knowing the project runs PostgreSQL and Drizzle. Without it the assistant guesses, and it guesses the most common thing on the internet rather than the thing in your repo.</p>
+    </div>
+    <div class="card">
+      <h3>You will forget</h3>
+      <p>Six months from now you will not remember whether you picked Valkey over Redis for a real reason or because it was the first search result. Write the reason down while you still have it.</p>
+    </div>
+    <div class="card">
+      <h3>It ends the argument</h3>
+      <p>When somebody shows you a shiny new tool, the question changes from "is this good" to "is this better than what we chose, for a reason we can name". That is a much easier question.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">5</div><h2>🔍 What the drift check actually catches</h2></div>
+  <p class="sec-desc"><code>/spl-tech-stack check</code> compares three things, not two.</p>
+  <div class="row"><div class="d">1</div><div class="t"><b>What the reference suggests</b> <span>versus what your document says. Differing here is expected and fine</span></div></div>
+  <div class="row"><div class="d">2</div><div class="t"><b>What your document says</b> <span>versus what is actually in package.json</span></div></div>
+  <div class="row"><div class="d">3</div><div class="t"><b>What is installed</b> <span>versus what is documented at all</span></div></div>
+  <div class="callout info">
+    <div class="ic">🎯</div>
+    <div>
+      <h4>The second comparison is the one that bites</h4>
+      <p>A stack document claiming Drizzle while the code imports Prisma is worse than having no document, because your assistant believes the document. Differing from the reference on purpose is not a finding. That gap is.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">6</div><h2>🛣️ Two honest deployment paths</h2></div>
+  <p class="sec-desc">The reference does not pretend there is one answer here.</p>
+  <div class="grid two">
+    <div class="card">
+      <h3>Path A: a platform</h3>
+      <p>Vercel, Railway, Render, or Fly.io. Connect a repository, they build and host it. Free to start, real money at scale. If your goal is to ship a product and never think about Linux, take this and skip the rest.</p>
+    </div>
+    <div class="card">
+      <h3>Path B: one server</h3>
+      <p>One virtual private server, Docker Compose, Caddy in front. Very roughly $20 to $40 a month holds five apps, their databases, a git server, and monitoring. You pay in one evening of learning and in being the person who fixes it.</p>
+    </div>
+  </div>
+  <div class="callout success">
+    <div class="ic">💰</div>
+    <div>
+      <h4>The gap is the whole argument</h4>
+      <p>Five apps with managed databases on a platform run $150 to $400 a month. The same five on one server run about $21 to $56. Neither number makes one path correct. Pick by whether you want to learn servers.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">7</div><h2>🚫 When not to use this</h2></div>
+  <p class="sec-desc">Three cases where the honest answer is to close the skill.</p>
+  <div class="grid">
+    <div class="card">
+      <h3>You already wrote one</h3>
+      <p>Then you are done. Run <code>check</code> if you want, and ignore the rest.</p>
+    </div>
+    <div class="card">
+      <h3>It is someone else's codebase</h3>
+      <p>The stack is whatever they chose. Use <code>apply</code> only to write down what is already there.</p>
+    </div>
+    <div class="card">
+      <h3>You want to learn a tool</h3>
+      <p>Go learn it. The default is for projects where you do not care, so your attention is free for the ones where you do.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">8</div><h2>🧪 The new tool filter</h2></div>
+  <p class="sec-desc">Somebody will show you something shiny roughly every two weeks. Five questions.</p>
+  <div class="row"><div class="d">1</div><div class="t"><b>What layer is it?</b> <span>Cannot place it? It solves a problem you do not have, or duplicates something you run</span></div></div>
+  <div class="row"><div class="d">2</div><div class="t"><b>Does it replace a pick?</b> <span>Then the decision is made. Reopen only for deprecation, ownership change, or a real wall</span></div></div>
+  <div class="row"><div class="d">3</div><div class="t"><b>Have you hit the problem?</b> <span>If not, write it in docs/maybe-later.md and get back to work</span></div></div>
+  <div class="row"><div class="d">4</div><div class="t"><b>What does it cost to leave?</b> <span>Ask before adopting. Anything holding your data with no export is a big commitment</span></div></div>
+  <div class="row"><div class="d">5</div><div class="t"><b>What does it cost to run?</b> <span>Memory, money, attention. If something else has to go, say which</span></div></div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">9</div><h2>🗂️ Files in this skill</h2></div>
+  <div style="overflow-x:auto">
+  <table class="tbl">
+    <tr><th>Path</th><th>What it holds</th></tr>
+    <tr><td><code>SKILL.md</code></td><td>The instructions the AI assistant follows. Not written for humans</td></tr>
+    <tr><td><code>README.md</code></td><td>The human-facing document this page was built from</td></tr>
+    <tr><td><code>references/recommended-stack.md</code></td><td>The stack itself, about 800 lines. Bundled, so the skill depends on nothing outside its own folder</td></tr>
+    <tr><td><code>assets/tech-stack.template.md</code></td><td>What <code>apply</code> writes into your repo, with token slots</td></tr>
+  </table>
+  </div>
+</section>
+
+<footer>
+  <b>spl-tech-stack</b> · v1.0<br>
+  Every pick on this page is a default with a reason and an accepted alternative.<br>
+  Copy it, change every row you disagree with, and keep the shape.
+</footer>
+
+</div>
+<script>
+function copyBox(b){var el=b.parentElement.querySelector('.ptext');var t=el?el.innerText:'';
+ var ok=function(){var o=b.innerText;b.innerText='Copied';b.classList.add('done');setTimeout(function(){b.innerText=o;b.classList.remove('done')},1400)};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok).catch(function(){fb(t);ok()})}else{fb(t);ok()}}
+function fb(t){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(a)}
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+# ===========================================================================
+# {{PROJECT_NAME}} environment template
+#
+# Copy to .env and fill in. NEVER commit .env. NEVER put a real secret in
+# this file. The pre-commit hook blocks both.
+#   cp .env.example .env
+# ===========================================================================
+
+# --- Project identity ------------------------------------------------------
+PROJECT_SLUG={{PROJECT_SLUG}}
+NODE_ENV=development
+PUBLIC_APP_URL="http://localhost:5173"
+
+# --- Database --------------------------------------------------------------
+# PostgreSQL 16 with the pgvector extension enabled.
+DATABASE_URL="postgresql://{{PROJECT_SLUG}}:CHANGE_ME@localhost:5432/{{PROJECT_SLUG}}"
+
+# --- Cache and queue (optional until you need background work) -------------
+REDIS_URL="redis://localhost:6379"
+
+# --- App auth (Better Auth) ------------------------------------------------
+# Generate with: openssl rand -base64 32
+BETTER_AUTH_SECRET=""
+BETTER_AUTH_URL="http://localhost:5173"
+GOOGLE_CLIENT_ID=""
+GOOGLE_CLIENT_SECRET=""
+
+# --- LLM providers ---------------------------------------------------------
+OPENROUTER_API_KEY=""
+OLLAMA_BASE_URL="http://localhost:11434"
+
+# --- Email -----------------------------------------------------------------
+RESEND_API_KEY=""
+
+# --- Deployment (only needed once there is somewhere to deploy to) ---------
+DEPLOY_HOST=""
+DEPLOY_USER=""

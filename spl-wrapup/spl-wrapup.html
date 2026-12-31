@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>spl-wrapup · the one end-of-session closeout</title>
+<style>
+  :root{
+    --bg:#1a0f0a; --glow-1:#8a3a15; --glow-2:#5e2410;
+    --surface:#26160f; --surface-2:#2f1c12; --line:#43291b;
+    --accent:#ff7a3d; --accent-soft:#ffb488; --accent-2:#ffd93d;
+    --text:#f7ede6; --muted:#d1b4a4;
+    --success:#7ee0a8; --warn:#ffd93d; --info:#ffb488;
+    --danger:#ff7a7a;
+    --ink:#1a0f0a;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--text); line-height:1.6;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    background:
+      radial-gradient(1100px 640px at 82% -8%, var(--glow-1) 0%, transparent 55%),
+      radial-gradient(820px 560px at -8% 8%, var(--glow-2) 0%, transparent 52%),
+      var(--bg);
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:34px 20px 80px}
+  a{color:var(--accent-soft)}
+
+  .hero{background:linear-gradient(135deg,var(--surface-2),var(--surface));border:1px solid var(--line);border-radius:22px;padding:34px 30px;position:relative;overflow:hidden}
+  .hero::after{content:"\1F3C1";position:absolute;right:24px;top:6px;font-size:130px;opacity:.07;line-height:1}
+  .kicker{display:inline-block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--accent-2);background:color-mix(in srgb,var(--accent-2) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent-2) 34%,transparent);padding:5px 12px;border-radius:999px}
+  .hero h1{font-size:clamp(25px,4vw,36px);line-height:1.14;margin:16px 0 8px;letter-spacing:-.5px;position:relative}
+  .hero h1 .accent{color:var(--accent-soft)}
+  .sub{color:var(--muted);font-size:16px;max-width:660px;margin:0;position:relative}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px;position:relative}
+  .chip{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;white-space:nowrap}
+  .chip b{color:var(--accent-2)}
+
+  section{margin-top:38px}
+  .sec-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .sec-num{flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent);color:var(--ink);font-weight:800;display:grid;place-items:center;font-size:15px}
+  h2{font-size:22px;margin:0;letter-spacing:-.3px}
+  .sec-desc{color:var(--muted);font-size:14.5px;margin:2px 0 18px 42px}
+  .lead{color:var(--muted);font-size:15px;margin:0 0 12px}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .grid.two{grid-template-columns:repeat(2,1fr)}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .card h3{margin:0 0 6px;font-size:16px}
+  .card p{margin:0;color:var(--muted);font-size:14px}
+  .card .step-n{color:var(--accent-2);font-weight:800;font-size:12.5px;letter-spacing:.08em;margin-bottom:4px}
+
+  .callout{display:flex;gap:14px;border:1px solid var(--line);border-left-width:4px;border-radius:12px;padding:14px 16px;margin:12px 0}
+  .callout .ic{font-size:20px;line-height:1.3;flex:none}
+  .callout h4{margin:0 0 3px;font-size:15px}
+  .callout p{margin:0;color:var(--muted);font-size:14px}
+  .callout.info{border-left-color:var(--info);background:color-mix(in srgb,var(--info) 8%,transparent)}
+  .callout.success{border-left-color:var(--success);background:color-mix(in srgb,var(--success) 8%,transparent)}
+  .callout.warn{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 9%,transparent)}
+  .callout.danger{border-left-color:var(--danger);background:color-mix(in srgb,var(--danger) 11%,transparent)}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+  /* 22px + nowrap: a bigger number wraps mid-string at tablet widths and knocks
+     the tile row out of alignment. Labels are never allowed to clip. */
+  .stat .n{font-size:22px;font-weight:800;color:var(--accent-soft);line-height:1.15;white-space:nowrap}
+  .stat .l{color:var(--muted);font-size:12.5px;margin-top:6px;line-height:1.35}
+
+  .tblwrap{overflow-x:auto}
+  .tbl{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .tbl th{background:var(--surface-2);text-align:left;padding:11px 14px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-2);white-space:nowrap}
+  .tbl td{padding:11px 14px;border-top:1px solid var(--line);font-size:14px;vertical-align:top}
+  .tbl tr:nth-child(even) td{background:color-mix(in srgb,var(--surface) 50%,transparent)}
+  /* A three-column table squeezed under 620px wraps every note cell and leaves
+     tall dead rows. Hold the width and let the wrapper scroll instead. */
+  .tbl.wide{min-width:620px}
+  .tbl code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;color:var(--accent-soft);white-space:nowrap}
+
+  .mock{background:color-mix(in srgb,var(--bg) 60%,#000);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .mock-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+  .dot{width:11px;height:11px;border-radius:50%;flex:none}
+  .mock-title{margin-left:6px;font-size:12.5px;color:var(--muted);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mock-body{padding:18px 18px 20px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;line-height:1.7}
+  .mock-body .hd{font-weight:800;color:var(--accent-soft);margin:16px 0 6px}
+  .mock-body .hd:first-child{margin-top:0}
+  .mock-body .it{margin-bottom:3px}
+  .mock-body .it b{color:var(--text)}
+  .mock-body .dim{color:var(--muted)}
+  .banner{margin:18px 0 4px;color:var(--accent-2);font-weight:800;text-align:center;overflow-wrap:anywhere}
+  .banner .t{display:block;color:var(--text);letter-spacing:.06em;padding:3px 0}
+  .stat-line{display:grid;grid-template-columns:22px 92px 1fr;gap:8px;padding:2px 0;align-items:start}
+  .stat-line .m{font-weight:800}
+  .stat-line.ok .m{color:var(--success)}
+  .stat-line.skip .m{color:var(--muted)}
+  .stat-line .k{color:var(--accent-soft)}
+  .stat-line .v{color:var(--muted);overflow-wrap:anywhere}
+  .flags{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);overflow-wrap:anywhere;word-break:break-all;line-height:1.5}
+  .flag-note{color:var(--muted);font-size:12px;margin-top:8px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+
+  .promptbox{margin:10px 0}
+  pre.ptext{margin:0;background:color-mix(in srgb,var(--bg) 55%,#000);border:1px solid var(--line);border-radius:12px;padding:15px 16px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.6;color:var(--text);white-space:pre-wrap;word-wrap:break-word;overflow-x:auto}
+  pre.ptext .cmt{color:var(--muted)}
+  pre.ptext .ok{color:var(--success)}
+
+  .row{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:10px}
+  .row .d{background:var(--accent);color:var(--ink);border-radius:10px;text-align:center;padding:8px 4px;font-weight:800;font-size:13px}
+  .row .t b{color:var(--text)} .row .t span{color:var(--muted)}
+
+  .pick{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:18px;padding:22px}
+  .pick-badge{display:inline-block;background:var(--accent);color:var(--ink);font-weight:800;font-size:12px;padding:4px 11px;border-radius:999px;margin-bottom:10px}
+  .pick h3{margin:0 0 6px;font-size:19px}
+  .pick p{margin:0 0 10px;color:var(--text)}
+  .pick p:last-child{margin-bottom:0}
+
+  .quote{border-left:4px solid var(--accent-2);background:color-mix(in srgb,var(--accent-2) 7%,transparent);border-radius:0 12px 12px 0;padding:16px 20px;font-size:15.5px;margin:14px 0}
+
+  footer{margin-top:44px;text-align:center;color:var(--muted);font-size:13px}
+
+  @media(max-width:680px){
+    .grid,.grid.two,.stats{grid-template-columns:1fr}
+    .sec-desc{margin-left:0}
+    .hero{padding:26px 20px}
+    .hero::after{font-size:96px;right:12px}
+    .mock-body{font-size:12.5px}
+    .stat-line{grid-template-columns:20px 1fr;row-gap:0}
+    .stat-line .v{grid-column:2}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="kicker">Claude Code skill</span>
+    <h1>What still has to happen<br>before you <span class="accent">close this session?</span></h1>
+    <p class="sub">It answers by doing all of it. One command logs the session, commits, pushes to
+    every remote, updates the board, mails the client, and tidies the branches.</p>
+    <div class="chips">
+      <span class="chip">Type <b>/spl-wrapup</b></span>
+      <span class="chip">Steps <b>0 to 13</b></span>
+      <span class="chip"><b>2</b> modes</span>
+      <span class="chip">It <b>writes</b> to your repo</span>
+      <span class="chip">Ends in <b>50</b> flags</span>
+    </div>
+  </div>
+
+  <div class="callout danger" style="margin-top:16px">
+    <div class="ic">&#9888;&#65039;</div>
+    <div>
+      <h4>This is the one skill in the family that is not read only.</h4>
+      <p>Its neighbors report on your session. This one changes files, deletes branches, pushes
+      code, and can send mail. Read section 2 before the first run.</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">1</div><h2>What you get</h2></div>
+    <p class="sec-desc">The summary comes first, before any file or git operation. The status
+    lines come last.</p>
+
+    <div class="mock">
+      <div class="mock-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e"></span>
+        <span class="dot" style="background:#28c840"></span>
+        <span class="mock-title">~/src/my-project : /spl-wrapup</span>
+      </div>
+      <div class="mock-body">
+        <div class="hd">## What we accomplished this session</div>
+        <div class="it">1. <b>Context reader shipped</b> <span class="dim">- handles live, missing, and stale files.</span></div>
+        <div class="it">2. <b>Recap caps enforced</b> <span class="dim">- a draft is validated before it is sent.</span></div>
+
+        <div class="hd">## What's NOT done</div>
+        <div class="it">1. <b>Terminal colors unproven</b> <span class="dim">- nobody has looked at the three bands.</span></div>
+
+        <div class="hd">## Recommendation</div>
+        <div class="it"><b>a)</b> <span class="dim">Check the colors and I finish the push.</span></div>
+        <div class="it"><b>b)</b> <span class="dim">Ship now, check the colors next session.</span></div>
+
+        <div class="banner">
+          &#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;
+          <span class="t">SESSION WRAP-UP COMPLETE!</span>
+          &#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;
+        </div>
+
+        <div class="stat-line ok"><span class="m">&#10003;</span><span class="k">.aichats</span><span class="v">2026-07-31-01-recap-skill (4 files)</span></div>
+        <div class="stat-line ok"><span class="m">&#10003;</span><span class="k">RESUME.md</span><span class="v">1 entry added, 2 stale entries pruned</span></div>
+        <div class="stat-line skip"><span class="m">-</span><span class="k">handoff</span><span class="v">not configured, skipped</span></div>
+        <div class="stat-line ok"><span class="m">&#10003;</span><span class="k">commit</span><span class="v">a91c4e2 Session 2026-07-31 16:20</span></div>
+        <div class="stat-line ok"><span class="m">&#10003;</span><span class="k">push</span><span class="v">origin ok, backup ok</span></div>
+        <div class="stat-line skip"><span class="m">-</span><span class="k">board</span><span class="v">not configured, skipped</span></div>
+        <div class="stat-line skip"><span class="m">-</span><span class="k">client</span><span class="v">not configured, skipped</span></div>
+        <div class="stat-line ok"><span class="m">&#10003;</span><span class="k">branches</span><span class="v">1 deleted, 2 unmerged skipped</span></div>
+        <div class="stat-line ok"><span class="m">&#10003;</span><span class="k">prompt</span><span class="v">next-session prompt ready to paste</span></div>
+
+        <div class="flags">&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;&#127937;</div>
+      </div>
+    </div>
+    <p class="flag-note">That last row is exactly 50 checkered flags. It is the signal the whole
+    sequence finished, and nothing is ever printed after it.</p>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">2</div><h2>What it does to your repo</h2></div>
+    <p class="sec-desc">The honest inventory. Four kinds of effect: files written, things deleted,
+    things sent, and the commit itself.</p>
+
+    <div class="stats">
+      <div class="stat"><div class="n">4</div><div class="l">files or folders written</div></div>
+      <div class="stat"><div class="n">2</div><div class="l">kinds of deletion</div></div>
+      <div class="stat"><div class="n">7 days</div><div class="l">RESUME.md keeps</div></div>
+      <div class="stat"><div class="n">all</div><div class="l">remotes receive a push</div></div>
+    </div>
+
+    <h3 style="font-size:17px;margin:26px 0 8px">Files it writes</h3>
+    <div class="tblwrap">
+      <table class="tbl wide">
+        <tr><th>What</th><th>Where</th><th>Note</th></tr>
+        <tr>
+          <td><b>Session log</b></td>
+          <td><code>.aichats/YYYY-MM-DD-NN-topic/</code></td>
+          <td>Written by <code>/spl-aichats</code>. A summary file plus one verbatim file per exchange.</td>
+        </tr>
+        <tr>
+          <td><b>Session index</b></td>
+          <td><code>.aichats/INDEX.md</code></td>
+          <td>Written by <code>/spl-aichats</code>. Created if missing, updated on every run.</td>
+        </tr>
+        <tr>
+          <td><b>Resume log</b></td>
+          <td><code>RESUME.md</code></td>
+          <td>Created if missing. One dated entry appended.</td>
+        </tr>
+        <tr>
+          <td><b>Handoff doc</b></td>
+          <td><code>docs/handoff.md</code></td>
+          <td>Only if you configured a handoff command in <code>.wrapup.json</code>.</td>
+        </tr>
+      </table>
+    </div>
+
+    <h3 style="font-size:17px;margin:26px 0 8px">Things it deletes</h3>
+
+    <div class="callout danger">
+      <div class="ic">&#9888;&#65039;</div>
+      <div>
+        <h4>RESUME.md entries older than seven days are removed.</h4>
+        <p>Entries marked <code>&lt;!-- pin --&gt;</code> survive. Everything else drops out of the
+        file. Pin anything you want to keep before you run this.</p>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <div class="ic">&#9888;&#65039;</div>
+      <div>
+        <h4>Local branches already merged into main or master are deleted.</h4>
+        <p>It never touches the current branch, and never main, master, or develop. It never
+        deletes an unmerged branch. It reports the deleted and skipped counts.</p>
+      </div>
+    </div>
+
+    <h3 style="font-size:17px;margin:26px 0 8px">Things it sends</h3>
+
+    <div class="grid">
+      <div class="card">
+        <div class="step-n">LEAVES THE MACHINE</div>
+        <h3>&#128640; Push to every remote</h3>
+        <p>Not just origin. If the repo has a second remote for backup, it receives the branch
+        too. Each result is reported on its own line. This one always runs.</p>
+      </div>
+      <div class="card">
+        <div class="step-n">OFF BY DEFAULT</div>
+        <h3>&#128231; Stakeholder update</h3>
+        <p>Only if <code>.wrapup.json</code> names a command for it. It shows you the recipient
+        and the subject first, and an outward send cannot be taken back.</p>
+      </div>
+      <div class="card">
+        <div class="step-n">OFF BY DEFAULT</div>
+        <h3>&#128203; Project board sync</h3>
+        <p>Only if <code>.wrapup.json</code> names a command for it. Jira, Linear, Trello, a
+        shell script, whatever your team uses. The wrap-up does not care which.</p>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="ic">&#9679;</div>
+      <div>
+        <h4>Everything that reaches outside git is off until you turn it on.</h4>
+        <p>The handoff doc, board sync, the stakeholder update, and analytics all read one file
+        at your repo root, <code>.wrapup.json</code>. No file means those steps report
+        <em>skipped, not configured</em> and the run is still complete. The wrap-up will never
+        write that file for you.</p>
+      </div>
+    </div>
+
+    <div class="pick">
+      <span class="pick-badge">&#127937; THE LAST STEP</span>
+      <h3>It ends by handing you the next prompt.</h3>
+      <p>The final step before the banner writes one paste-ready prompt for this project, built
+      from what the session actually finished and what remains. Run <code>/clear</code>, paste
+      it, and the project keeps moving in a fresh session with nothing re-asked and nothing
+      redone. When it runs long it is also written to
+      <code>docs/next-session-prompt.md</code>, so you are never copying something you cannot see
+      whole. This step is not optional. It is skipped only when the project is genuinely done or
+      the next move is a decision only you can make, and the run says which one it is.</p>
+    </div>
+
+    <h3 style="font-size:17px;margin:26px 0 8px">The commit</h3>
+    <p class="lead">Staging is deliberate, and the checks run before the commit, never after.</p>
+
+    <div class="tblwrap">
+      <table class="tbl">
+        <tr><th>Rule</th><th>Why</th></tr>
+        <tr>
+          <td><b>Explicit paths only</b></td>
+          <td>It never runs <code>git add -A</code>. Another session in the same repo would have
+          its work swept into your commit.</td>
+        </tr>
+        <tr>
+          <td><b>Staged list is printed</b></td>
+          <td>You see the exact files before anything is recorded.</td>
+        </tr>
+        <tr>
+          <td><b>Em-dash scan</b></td>
+          <td>Added lines are scanned and fixed first, so the commit is not rejected by the gate.</td>
+        </tr>
+        <tr>
+          <td><b>Fast test or lint</b></td>
+          <td>If the repo has an obvious quick script, it runs. A failure is fixed or reported,
+          never buried.</td>
+        </tr>
+        <tr>
+          <td><b>No secrets</b></td>
+          <td>It never commits <code>.env</code> or secrets, and treats <code>.personal/</code>
+          as private.</td>
+        </tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">3</div><h2>The safe mode</h2></div>
+    <p class="sec-desc">When you want the record without the consequences.</p>
+
+    <div class="pick">
+      <span class="pick-badge">&#9733; NO SIDE EFFECTS</span>
+      <h3>/spl-wrapup --log-only</h3>
+      <p>It stops after the session log. You get the accomplishment summary and the
+      <code>.aichats/</code> files, and that is all.</p>
+      <p>No commit. No push. No RESUME edit. No handoff. No board sync. No email. No branch
+      deletion. It reports the folder path and the file count, then offers a commit rather than
+      making one.</p>
+    </div>
+
+    <div class="quote">
+      If you want the session logged but nothing shipped, do not go looking for a lighter skill.
+      This flag is the lighter skill.
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">4</div><h2>Options</h2></div>
+    <p class="sec-desc">Two modes, one alias. It never fires on its own.</p>
+
+    <div class="tblwrap">
+      <table class="tbl">
+        <tr><th>Command</th><th>What runs</th></tr>
+        <tr><td><code>/spl-wrapup</code></td><td>The default. Full closeout, steps 0 to 13, ending with the next-session prompt.</td></tr>
+        <tr><td><code>/spl-wrapup --log-only</code></td><td>Summary plus the <code>.aichats/</code> log. Stops there. Zero side effects.</td></tr>
+        <tr><td><code>/spl-wrapup --light</code></td><td>The same thing. <code>--light</code> is an alias for <code>--log-only</code>.</td></tr>
+      </table>
+    </div>
+
+    <div class="promptbox">
+<pre class="ptext"><span class="cmt"># the full closeout</span>
+/spl-wrapup
+
+<span class="cmt"># just the record, nothing else touched</span>
+/spl-wrapup --log-only</pre>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">5</div><h2>When NOT to use it</h2></div>
+    <p class="sec-desc">Most neighbors answer a question. This one performs an action, so the
+    split is usually easy.</p>
+
+    <div class="tblwrap">
+      <table class="tbl">
+        <tr><th>You want</th><th>Do this instead</th></tr>
+        <tr><td>Only the session log, mid-session</td><td><code>/spl-aichats</code></td></tr>
+        <tr><td>To repair a <code>.aichats/</code> history that drifted</td><td><code>/spl-aichats repair</code></td></tr>
+        <tr><td>The session logged but nothing committed</td><td><code>/spl-wrapup --log-only</code></td></tr>
+        <tr><td>To commit one specific change right now</td><td>Just commit it. This is a closeout, not a commit helper</td></tr>
+        <tr><td>To push without the rest of the closeout</td><td><code>git push</code></td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">6</div><h2>Five good moments to run it</h2></div>
+    <p class="sec-desc">Any time the work should leave your machine.</p>
+
+    <div class="row"><div class="d">1</div><div class="t"><b>Real end of a session.</b> <span>The code is ready to leave your machine.</span></div></div>
+    <div class="row"><div class="d">2</div><div class="t"><b>A milestone landed.</b> <span>Somebody outside the room should hear about it today.</span></div></div>
+    <div class="row"><div class="d">3</div><div class="t"><b>You are switching repos.</b> <span>Close this one cleanly before you move.</span></div></div>
+    <div class="row"><div class="d">4</div><div class="t"><b>You are about to /clear.</b> <span>You want a prompt that picks the work back up.</span></div></div>
+    <div class="row"><div class="d">5</div><div class="t"><b>A quick checkpoint.</b> <span>Use --log-only when you only want the record.</span></div></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-num">7</div><h2>Files and requirements</h2></div>
+    <p class="sec-desc">Three files.</p>
+
+    <div class="tblwrap">
+      <table class="tbl">
+        <tr><th>File</th><th>Purpose</th></tr>
+        <tr><td><code>SKILL.md</code></td><td>The instructions Claude follows. Written for the model.</td></tr>
+        <tr><td><code>README.md</code></td><td>The plain-text version of this page. Written for you.</td></tr>
+        <tr><td><code>spl-wrapup.html</code></td><td>This page. For reading or sharing.</td></tr>
+      </table>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="step-n">REQUIRED</div>
+        <h3>&#128260; <code>/spl-aichats</code></h3>
+        <p>The one hard dependency. It owns the <code>.aichats/</code> layout and does the
+        session log. Without it, step 1 cannot run in either mode. It ships alongside this
+        skill.</p>
+      </div>
+      <div class="card">
+        <div class="step-n">REQUIRED</div>
+        <h3>&#9881;&#65039; Git</h3>
+        <p>With the remotes you want already configured. Everything else works on a plain repo
+        with no extra setup.</p>
+      </div>
+      <div class="card">
+        <div class="step-n">OPTIONAL</div>
+        <h3>&#128736;&#65039; <code>.wrapup.json</code></h3>
+        <p>One file at your repo root that names the commands for board sync, the stakeholder
+        update, the handoff doc, and analytics. Without it, those four steps report
+        <em>skipped, not configured</em>.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    spl-wrapup &middot; the session is closed when the flags come out
+  </footer>
+
+</div>
+</body>
+</html>

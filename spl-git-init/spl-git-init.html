@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>spl-git-init - New Repository Initializer</title>
+<style>
+:root{
+  --bg:#0d1117; --glow-1:#1b2b4d; --glow-2:#12203a;
+  --surface:#161d2b; --surface-2:#1c2536; --line:#2a3648;
+  --accent:#58a6ff; --accent-soft:#a6cbff; --accent-2:#f0b429;
+  --text:#e6edf5; --muted:#9aa7b8;
+  --success:#3fb950; --warn:#f0b429; --info:#58a6ff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--text); line-height:1.6;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(1100px 640px at 82% -8%, var(--glow-1) 0%, transparent 55%),
+    radial-gradient(820px 560px at -8% 8%, var(--glow-2) 0%, transparent 52%),
+    var(--bg);
+}
+.wrap{max-width:1000px;margin:0 auto;padding:34px 20px 80px}
+a{color:var(--accent-soft)}
+
+.hero{background:linear-gradient(135deg,var(--surface-2),var(--surface));border:1px solid var(--line);border-radius:22px;padding:34px 30px;position:relative;overflow:hidden}
+.hero .glyph{position:absolute;right:18px;top:-6px;font-size:120px;opacity:.07;line-height:1;pointer-events:none}
+.kicker{display:inline-block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--accent-2);background:color-mix(in srgb,var(--accent-2) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent-2) 34%,transparent);padding:5px 12px;border-radius:999px}
+.hero h1{font-size:clamp(26px,4vw,36px);line-height:1.14;margin:16px 0 8px;letter-spacing:-.5px}
+.hero h1 .accent{color:var(--accent-soft)}
+.sub{color:var(--muted);font-size:16px;max-width:640px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+.chip{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600}
+.chip b{color:var(--accent-2)}
+
+section{margin-top:38px}
+.sec-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.sec-num{flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent);color:#10121a;font-weight:800;display:grid;place-items:center;font-size:15px}
+h2{font-size:22px;margin:0;letter-spacing:-.3px}
+.sec-desc{color:var(--muted);font-size:14.5px;margin:2px 0 18px 42px}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid.two{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{margin:0 0 6px;font-size:16px}
+.card p{margin:0;color:var(--muted);font-size:14px}
+
+.callout{display:flex;gap:14px;border:1px solid var(--line);border-left-width:4px;border-radius:12px;padding:14px 16px;margin:12px 0}
+.callout .ic{font-size:20px;line-height:1.3;flex:none}
+.callout h4{margin:0 0 3px;font-size:15px}
+.callout p{margin:0;color:var(--muted);font-size:14px}
+.callout.info{border-left-color:var(--info);background:color-mix(in srgb,var(--info) 8%,transparent)}
+.callout.success{border-left-color:var(--success);background:color-mix(in srgb,var(--success) 8%,transparent)}
+.callout.warn{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 9%,transparent)}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:22px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.stat .n{font-size:30px;font-weight:800;color:var(--accent-soft);line-height:1}
+.stat .l{color:var(--muted);font-size:12.5px;margin-top:6px}
+
+.tbl{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tbl th{background:var(--surface-2);text-align:left;padding:11px 14px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-2)}
+.tbl td{padding:11px 14px;border-top:1px solid var(--line);font-size:14px;color:var(--text)}
+.tbl tr:nth-child(even) td{background:color-mix(in srgb,var(--surface) 50%,transparent)}
+.tbl td code,.tbl th code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;color:var(--accent-soft)}
+
+.row{display:grid;grid-template-columns:66px 1fr;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:10px}
+.row .d{background:var(--accent);color:#10121a;border-radius:10px;text-align:center;padding:8px 4px;font-weight:800;font-size:12px}
+.row .t{font-size:14.5px}
+.row .t b{color:var(--text)}
+.row .t span{color:var(--muted)}
+
+.promptbox{position:relative;margin:10px 0}
+pre.ptext{margin:0;background:color-mix(in srgb,var(--bg) 55%,#000);border:1px solid var(--line);border-radius:12px;padding:15px 16px;padding-right:74px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.6;color:var(--text);white-space:pre-wrap;word-wrap:break-word}
+button.copy{position:absolute;top:9px;right:9px;background:var(--accent);color:#10121a;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer}
+button.copy.done{background:var(--success)}
+
+.pick{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:18px;padding:22px}
+.pick-badge{display:inline-block;background:var(--accent);color:#10121a;font-weight:800;font-size:12px;padding:4px 11px;border-radius:999px;margin-bottom:10px}
+.pick h3{margin:0 0 8px;font-size:18px}
+.pick p{margin:0 0 10px;color:var(--muted);font-size:14.5px}
+.pick p:last-child{margin-bottom:0}
+
+.quote{border-left:4px solid var(--accent-2);background:color-mix(in srgb,var(--accent-2) 7%,transparent);border-radius:0 12px 12px 0;padding:16px 20px;font-size:16px;margin:18px 0}
+
+footer{margin-top:52px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:22px}
+footer b{color:var(--accent-soft)}
+
+@media(max-width:680px){
+  .grid,.grid.two{grid-template-columns:1fr}
+  .sec-desc{margin-left:0}
+  .hero{padding:26px 20px}
+  .hero .glyph{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="glyph">🌱</div>
+  <span class="kicker">Claude Code Skill · Repository Scaffold</span>
+  <h1>An empty folder to a committed, documented <span class="accent">working repository</span> in one command</h1>
+  <p class="sub">Run it once at the start of a project. Ten minutes later you have a real README, a product spec, a decision log, a secrets gate that cannot be bypassed, two passing tests, working CI, and a first commit.</p>
+  <div class="chips">
+    <span class="chip">Command: <b>/spl-git-init</b></span>
+    <span class="chip">Version: <b>2.0</b></span>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="n">~35</div><div class="l">files created</div></div>
+    <div class="stat"><div class="n">26</div><div class="l">selftest assertions</div></div>
+    <div class="stat"><div class="n">10</div><div class="l">workflow steps</div></div>
+    <div class="stat"><div class="n">0</div><div class="l">network calls</div></div>
+  </div>
+</header>
+
+<section>
+  <div class="sec-head"><div class="sec-num">1</div><h2>🚀 Quick start</h2></div>
+  <p class="sec-desc">That is the whole invocation. The skill asks at most two questions, and only when the answer genuinely changes what it writes.</p>
+  <div class="promptbox">
+    <pre class="ptext">/spl-git-init my-new-project</pre>
+    <button class="copy" onclick="copyBox(this)">Copy</button>
+  </div>
+  <p style="color:var(--muted);font-size:14.5px">To see exactly what would happen without writing anything:</p>
+  <div class="promptbox">
+    <pre class="ptext">/spl-git-init --dry-run my-new-project</pre>
+    <button class="copy" onclick="copyBox(this)">Copy</button>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">2</div><h2>📦 What you actually get</h2></div>
+  <p class="sec-desc">Roughly 35 files. These are the ones that matter, and why they earn their place.</p>
+  <div style="overflow-x:auto">
+  <table class="tbl">
+    <tr><th>File</th><th>What it is for</th></tr>
+    <tr><td><code>README.md</code></td><td>How someone else runs your project</td></tr>
+    <tr><td><code>CLAUDE.md</code></td><td>Project memory. What an AI assistant needs to not break things</td></tr>
+    <tr><td><code>docs/PRD.md</code></td><td>What you are building, and explicitly what you are <b>not</b></td></tr>
+    <tr><td><code>docs/INTENT.md</code></td><td>Why. The north star, and what you deliberately gave up</td></tr>
+    <tr><td><code>docs/DECISIONS.md</code></td><td>Architecture decision log, seeded with your first entry</td></tr>
+    <tr><td><code>docs/tech-stack.md</code></td><td>What this project runs on, plus anything you changed</td></tr>
+    <tr><td><code>docs/GLOSSARY.md</code></td><td>Domain vocabulary, so terms mean one thing</td></tr>
+    <tr><td><code>.githooks/pre-commit</code></td><td>Blocks <code>.env</code> files and live-looking credentials</td></tr>
+    <tr><td><code>.env.example</code></td><td>Documents every variable, holds no secret</td></tr>
+    <tr><td><code>tests/</code></td><td>One passing unit test and one passing e2e test, from commit one</td></tr>
+    <tr><td><code>.github/workflows/ci.yml</code></td><td>Lint, typecheck, test on every push</td></tr>
+  </table>
+  </div>
+  <p style="color:var(--muted);font-size:14.5px;margin-top:14px">Plus a working SvelteKit application skeleton, TypeScript and Tailwind config, and a Docker Compose deployment setup if you ask for it.</p>
+  <div class="callout info">
+    <div class="ic">📁</div>
+    <div><h4>Not created: <code>.planning/</code> and <code>.taskmaster/</code></h4>
+    <p>Those belong to other tools and this skill stays out of their way.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">3</div><h2>🎛️ The stack is a default, not a rule</h2></div>
+  <p class="sec-desc">This is the part worth reading twice.</p>
+  <div class="pick">
+    <span class="pick-badge">★ THE ACTUAL LESSON</span>
+    <h3>Change any of it. The default has no authority over your situation.</h3>
+    <p>The scaffold ships with an opinionated stack: TypeScript on Bun, SvelteKit, PostgreSQL with Drizzle, Tailwind, Vitest and Playwright. It is there so you are not blocked for a week choosing a stack at the exact moment you know least about the problem.</p>
+    <p>Your employer standardizes on React. Your team already runs MySQL. Your client mandates AWS. All real, all fine.</p>
+  </div>
+  <div class="quote">
+    The only rule is that you write the change down. Six months from now nobody can tell a deliberate choice from an accident unless somebody wrote it down. That habit is the actual lesson here; the specific stack is not.
+  </div>
+  <p style="color:var(--muted);font-size:14.5px">Record it in the <b>Changes from the default</b> table in <code>docs/tech-stack.md</code>, with a matching entry in <code>docs/DECISIONS.md</code>.</p>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">4</div><h2>🔢 What it does, in order</h2></div>
+  <p class="sec-desc">The order is deliberate. Several steps look like they could move and cannot.</p>
+  <div class="row"><div class="d">01</div><div class="t"><b>Works out the project name</b> <span>from the folder you gave it.</span></div></div>
+  <div class="row"><div class="d">02</div><div class="t"><b>Checks your git identity</b> <span>before writing a single file. If <code>user.name</code> or <code>user.email</code> is missing it stops and tells you the two commands to run.</span></div></div>
+  <div class="row"><div class="d">03</div><div class="t"><b>Guarantees the branch is main.</b> <span>A repo that arrives on <code>master</code> gets renamed, history intact.</span></div></div>
+  <div class="row"><div class="d">04</div><div class="t"><b>Writes the files.</b> <span>Nothing that already exists is touched.</span></div></div>
+  <div class="row"><div class="d">05</div><div class="t"><b>Offers /grill-me</b> <span>before writing your PRD, because a PRD written from one sentence of context is fiction.</span></div></div>
+  <div class="row"><div class="d">06</div><div class="t"><b>Runs /init</b> <span>so your <code>CLAUDE.md</code> reflects the actual code.</span></div></div>
+  <div class="row"><div class="d">07</div><div class="t"><b>Seeds the decision log</b> <span>with the choices you actually made.</span></div></div>
+  <div class="row"><div class="d">08</div><div class="t"><b>Makes the first commit.</b></div></div>
+  <div class="row"><div class="d">09</div><div class="t"><b>Offers to wire remotes and push.</b> <span>Nothing leaves your machine until you pick an option.</span></div></div>
+  <div class="row"><div class="d">10</div><div class="t"><b>Verifies</b> <span>the tree is clean and tells you the one next thing to do.</span></div></div>
+  <div class="callout warn">
+    <div class="ic">⚠️</div>
+    <div><h4>Why identity is checked first</h4>
+    <p>Every commit is stamped with your name and email permanently. Getting it wrong is a history rewrite, not a settings change. Git only complains at commit time, which is thirty-five files too late.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">5</div><h2>⚙️ Options</h2></div>
+  <div style="overflow-x:auto">
+  <table class="tbl">
+    <tr><th>Flag</th><th>What it does</th></tr>
+    <tr><td><i>(none)</i></td><td>Initialize the current directory</td></tr>
+    <tr><td><code>&lt;dir&gt;</code></td><td>Initialize <code>./&lt;dir&gt;/</code>, creating it if needed</td></tr>
+    <tr><td><code>--minimal</code></td><td>Git, docs, and README only. No application code</td></tr>
+    <tr><td><code>--deploy</code></td><td>Also write Docker Compose, Caddy config, and a deploy workflow</td></tr>
+    <tr><td><code>--no-ci</code></td><td>Skip the CI workflow</td></tr>
+    <tr><td><code>--dry-run</code></td><td>Show the file list, write nothing</td></tr>
+    <tr><td><code>--force</code></td><td>Continue even if the folder already has commits</td></tr>
+    <tr><td><code>--fix-global</code></td><td>Set this machine's default branch to <code>main</code> for future repos</td></tr>
+  </table>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">6</div><h2>🛡️ Things it will not do to you</h2></div>
+  <div class="grid">
+    <div class="card"><h3>Never overwrites</h3><p>Every write is skip-if-exists and every skip is reported. Run it against a half-finished repo and it fills the gaps only.</p></div>
+    <div class="card"><h3>Zero network calls</h3><p>Nothing is fetched, nothing is sent, nothing is pushed until you explicitly choose to in step 9.</p></div>
+    <div class="card"><h3>Never writes your identity</h3><p>It reads it and refuses to run if it is missing. A global <code>user.email</code> write would re-author future commits in every repo you own.</p></div>
+    <div class="card"><h3>Warns, does not refuse</h3><p>If the folder already has commits it continues in fill-the-gaps mode rather than stopping.</p></div>
+    <div class="card"><h3>Safe to run twice</h3><p>Running it again on a finished repo creates nothing and commits nothing.</p></div>
+    <div class="card"><h3>Hooks live before commit one</h3><p><code>core.hooksPath</code> is wired before the first <code>git add</code>, so the secrets gate never misses a commit.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">7</div><h2>✅ Verifying it works</h2></div>
+  <div class="promptbox">
+    <pre class="ptext">bash scripts/selftest.sh</pre>
+    <button class="copy" onclick="copyBox(this)">Copy</button>
+  </div>
+  <p style="color:var(--muted);font-size:14.5px">Twenty-six assertions against a throwaway directory: a dry run writes nothing, every expected file appears, the branch is <code>main</code> with exactly one commit and a clean tree, no template placeholders survive, the pre-commit hook genuinely blocks a <code>.env</code> commit, a second run changes nothing, a repo handed over on <code>master</code> comes back on <code>main</code> with its history intact, and a machine with no git identity is refused before a single file is written.</p>
+  <div class="callout success">
+    <div class="ic">🔁</div>
+    <div><h4>Run it after any change</h4><p>Anything you touch in <code>assets/</code> or <code>scripts/</code> should be followed by a selftest run.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">8</div><h2>🚫 When not to use this</h2></div>
+  <div class="grid">
+    <div class="card"><h3>Cloning an existing project</h3><p>Use <code>git clone</code>.</p></div>
+    <div class="card"><h3>Adding one missing file</h3><p>To a working repo? Just write the file.</p></div>
+    <div class="card"><h3>A framework CLI owns the structure</h3><p><code>create-next-app</code>, <code>cargo new</code>. Run that first, then use <code>--minimal</code> here to add the docs layer on top.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">9</div><h2>🔧 Common problems</h2></div>
+  <div style="overflow-x:auto">
+  <table class="tbl">
+    <tr><th>What you see</th><th>What it means</th></tr>
+    <tr><td><code>git identity is not set</code></td><td>Set <code>user.name</code> and <code>user.email</code>, then run again. The skill will not guess</td></tr>
+    <tr><td><code>{{PROJECT_NAME}}</code> left in a file</td><td>That file existed before the scaffold ran, so it was skipped. Delete it and re-run</td></tr>
+    <tr><td>The hook blocks a commit you think is clean</td><td>Read what it printed. It blocks real env files and live-looking credentials. Look again before reaching for <code>--no-verify</code></td></tr>
+    <tr><td>Branch is not <code>main</code></td><td>Git older than 2.28. Check with <code>git symbolic-ref --short HEAD</code></td></tr>
+    <tr><td>Remote <code>master</code> survived a rename</td><td>Deliberate. The skill never pushes. Follow the three steps it printed, in that order</td></tr>
+  </table>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">10</div><h2>🗂️ Files in this skill</h2></div>
+  <div style="overflow-x:auto">
+  <table class="tbl">
+    <tr><th>Path</th><th>What it holds</th></tr>
+    <tr><td><code>SKILL.md</code></td><td>The instructions the AI assistant follows. Not written for humans</td></tr>
+    <tr><td><code>README.md</code></td><td>The human-facing document this page was built from</td></tr>
+    <tr><td><code>scripts/scaffold.sh</code></td><td>Does the mechanical work. Offline, idempotent</td></tr>
+    <tr><td><code>scripts/selftest.sh</code></td><td>The 26 assertions</td></tr>
+    <tr><td><code>assets/</code></td><td>Every file template</td></tr>
+    <tr><td><code>references/default-stack.md</code></td><td>The default stack, bundled so the skill depends on nothing outside its own folder</td></tr>
+    <tr><td><code>references/file-manifest.md</code></td><td>Every generated file, with the reason it exists</td></tr>
+  </table>
+  </div>
+</section>
+
+<footer>
+  <b>spl-git-init</b> · v2.0<br>
+  Every default here is labeled as a default. Change what does not fit you.
+</footer>
+
+</div>
+<script>
+function copyBox(b){var el=b.parentElement.querySelector('.ptext');var t=el?el.innerText:'';
+ var ok=function(){var o=b.innerText;b.innerText='Copied';b.classList.add('done');setTimeout(function(){b.innerText=o;b.classList.remove('done')},1400)};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok).catch(function(){fb(t);ok()})}else{fb(t);ok()}}
+function fb(t){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(a)}
+</script>
+</body>
+</html>

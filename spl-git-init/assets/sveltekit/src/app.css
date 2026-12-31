@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * The stack's design language is a glassmorphic dark theme: dark backgrounds
+ * with subtle radial gradients, frosted-glass cards, neon accent borders on
+ * active states, generous whitespace, and at most two or three color ramps
+ * per view. Primitives come from shadcn-svelte.
+ *
+ * Layout belongs in Tailwind utility classes. This file holds design tokens
+ * and nothing else.
+ */
+
+@layer base {
+	:root {
+		--background: 222 47% 6%;
+		--foreground: 210 40% 96%;
+		--muted: 217 33% 14%;
+		--muted-foreground: 215 20% 65%;
+		--border: 217 33% 18%;
+		--accent: 190 95% 55%;
+		--radius: 0.75rem;
+	}
+
+	body {
+		@apply bg-[hsl(var(--background))] text-[hsl(var(--foreground))] antialiased;
+	}
+}

@@ -1,0 +1,9 @@
+# Acceptance matrix. Format: ID|criterion|command
+# Default-FAIL: a criterion with no command does not exist.
+# Keep commands fast and non-interactive.
+A1|Type check is clean|bun run check
+A2|Lint is clean|bunx biome check .
+A3|All tests pass|bun run test
+A4|Production build succeeds|bun run build
+A5|No placeholders left in src|! grep -rInE "TODO|FIXME|placeholder|not implemented" src/
+A6|No secrets tracked by git|! git ls-files | grep -qE '(^|/)\.env$|\.pem$|\.key$'

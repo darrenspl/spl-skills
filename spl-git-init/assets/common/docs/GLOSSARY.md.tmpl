@@ -1,0 +1,32 @@
+# Glossary - {{PROJECT_NAME}}
+
+Domain and stack vocabulary. Add a term the moment you invent it. Alphabetical.
+
+## Project domain
+
+<!-- Terms specific to this project's problem space. This section starts
+     empty on purpose. It fills up fast once real work begins, and an
+     undefined term is how two people build two different things. -->
+
+| Term | Definition |
+|---|---|
+| | |
+
+## Stack vocabulary
+
+| Term | Definition |
+|---|---|
+| ADR | Architecture Decision Record. One entry in `docs/DECISIONS.md` capturing a decision, its reasoning, and its cost. |
+| Better Auth | The authentication library for application users. Separate from any single sign-on you run for your own tools. |
+| Biome | The single lint and format tool for TypeScript in this stack. Replaces ESLint plus Prettier. |
+| Caddy | The reverse proxy. Handles automatic HTTPS via Let's Encrypt. |
+| Drizzle | The TypeScript ORM. The schema in `src/lib/server/db/schema.ts` is the source of truth for the database. |
+| Forgejo / Gitea | Self-hosted git hosts. Both run GitHub Actions syntax, so a `.github/workflows` file works on them unchanged. |
+| forward_auth | The Caddy pattern that delegates an authentication check to a sign-on server before a request reaches a protected service. |
+| HNSW | Hierarchical Navigable Small World. The pgvector index type used for fast approximate nearest neighbor search. |
+| pgvector | The PostgreSQL extension that stores and searches vector embeddings, so vectors live in the same database as relational data. |
+| Runes | Svelte 5's reactivity primitives: `$state`, `$derived`, `$effect`. They replace the older `$:` reactive statement. |
+| RRF | Reciprocal Rank Fusion. Combines rankings from several retrieval channels without needing to normalize their scores. |
+| Server-only | Code under `src/lib/server/`. SvelteKit refuses to bundle it into the client, which is why secrets belong there. |
+| tsvector | PostgreSQL's full-text search type. Used alongside pgvector so exact and rare term matches are not lost to semantic search. |
+| Valkey | The Redis-compatible cache and queue backend, under open governance. |

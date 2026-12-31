@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>spl-grillme - The Grilling</title>
+<style>
+:root{
+  --bg:#0e0c0b; --glow-1:#3d1f10; --glow-2:#2a1508;
+  --surface:#1b1614; --surface-2:#231c19; --line:#3a2e28;
+  --accent:#ff8c42; --accent-soft:#ffc08a; --accent-2:#ffd166;
+  --text:#f2ece7; --muted:#b0a099;
+  --success:#5dd39e; --warn:#ffd166; --info:#7ab8ff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--text); line-height:1.6;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(1100px 640px at 82% -8%, var(--glow-1) 0%, transparent 55%),
+    radial-gradient(820px 560px at -8% 8%, var(--glow-2) 0%, transparent 52%),
+    var(--bg);
+}
+.wrap{max-width:1000px;margin:0 auto;padding:34px 20px 80px}
+a{color:var(--accent-soft)}
+
+.hero{background:linear-gradient(135deg,var(--surface-2),var(--surface));border:1px solid var(--line);border-radius:22px;padding:34px 30px;position:relative;overflow:hidden}
+.hero .glyph{position:absolute;right:18px;top:-6px;font-size:120px;opacity:.08;line-height:1;pointer-events:none}
+.kicker{display:inline-block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--accent-2);background:color-mix(in srgb,var(--accent-2) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent-2) 34%,transparent);padding:5px 12px;border-radius:999px}
+.hero h1{font-size:clamp(26px,4vw,36px);line-height:1.14;margin:16px 0 8px;letter-spacing:-.5px}
+.hero h1 .accent{color:var(--accent-soft)}
+.sub{color:var(--muted);font-size:16px;max-width:660px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+.chip{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600}
+.chip b{color:var(--accent-2)}
+
+section{margin-top:38px}
+.sec-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.sec-num{flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent);color:#1a1008;font-weight:800;display:grid;place-items:center;font-size:15px}
+h2{font-size:22px;margin:0;letter-spacing:-.3px}
+.sec-desc{color:var(--muted);font-size:14.5px;margin:2px 0 18px 42px}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid.two{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{margin:0 0 6px;font-size:16px}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.card .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-2);margin-bottom:8px}
+
+.callout{display:flex;gap:14px;border:1px solid var(--line);border-left-width:4px;border-radius:12px;padding:14px 16px;margin:12px 0}
+.callout .ic{font-size:20px;line-height:1.3;flex:none}
+.callout h4{margin:0 0 3px;font-size:15px}
+.callout p{margin:0;color:var(--muted);font-size:14px}
+.callout.info{border-left-color:var(--info);background:color-mix(in srgb,var(--info) 8%,transparent)}
+.callout.success{border-left-color:var(--success);background:color-mix(in srgb,var(--success) 8%,transparent)}
+.callout.warn{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 9%,transparent)}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:22px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.stat .n{font-size:30px;font-weight:800;color:var(--accent-soft);line-height:1}
+.stat .l{color:var(--muted);font-size:12.5px;margin-top:6px}
+
+.tbl{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tbl th{background:var(--surface-2);text-align:left;padding:11px 14px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-2)}
+.tbl td{padding:11px 14px;border-top:1px solid var(--line);font-size:14px;color:var(--text);vertical-align:top}
+.tbl tr:nth-child(even) td{background:color-mix(in srgb,var(--surface) 50%,transparent)}
+.tbl td code,.tbl th code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;color:var(--accent-soft)}
+
+.row{display:grid;grid-template-columns:74px 1fr;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:10px}
+.row .d{background:var(--accent);color:#1a1008;border-radius:10px;text-align:center;padding:8px 4px;font-weight:800;font-size:12px}
+.row .t{font-size:14.5px}
+.row .t b{color:var(--text)}
+.row .t span{color:var(--muted)}
+
+.promptbox{position:relative;margin:10px 0}
+pre.ptext{margin:0;background:color-mix(in srgb,var(--bg) 55%,#000);border:1px solid var(--line);border-radius:12px;padding:15px 16px;padding-right:80px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.6;color:var(--text);white-space:pre-wrap;word-wrap:break-word}
+button.copy{position:absolute;top:9px;right:9px;background:var(--accent);color:#1a1008;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer}
+button.copy.done{background:var(--success)}
+
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.split .pane{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.split .pane.before{border-color:color-mix(in srgb,var(--muted) 40%,var(--line))}
+.split .pane.after{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.split .pane h3{margin:0 0 10px;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+.split .pane.before h3{color:var(--muted)}
+.split .pane.after h3{color:var(--accent-soft)}
+.split ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+.split li{margin-bottom:7px}
+
+footer{margin-top:52px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+@media (max-width:820px){
+  .grid,.grid.two,.split{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr}
+  .row .d{max-width:110px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <div class="glyph">&#128293;</div>
+  <span class="kicker">Claude Code Skill</span>
+  <h1>spl-grillme <span class="accent">&middot; the grilling</span></h1>
+  <p class="sub">A relentless interview that sharpens a plan before you build it, looks up its own facts in the background, and leaves a file behind that outlives the session.</p>
+  <div class="chips">
+    <span class="chip">&#128172; <b>4</b> modes</span>
+    <span class="chip">&#128269; research mid-session</span>
+    <span class="chip">&#128221; writes a decision log</span>
+    <span class="chip">&#9878;&#65039; red team pass</span>
+    <span class="chip">&#128203; coverage report</span>
+    <span class="chip">&#9889; no scripts to break</span>
+  </div>
+</div>
+
+<section>
+  <div class="sec-head"><div class="sec-num">1</div><h2>Run it</h2></div>
+  <p class="sec-desc">Four ways in. The default is one question at a time, which is the pace that actually makes you think.</p>
+  <div class="promptbox">
+    <pre class="ptext" id="p1">/spl-grillme                     the plan you just described
+/spl-grillme the auth rewrite    a topic
+/spl-grillme --batch             a full round of questions at a time
+/spl-grillme --panel             every question from a named lens
+/spl-grillme --quick             small decision, skip the ceremony</pre>
+    <button class="copy" data-target="p1">Copy</button>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">2</div><h2>Where it came from</h2></div>
+  <p class="sec-desc">Matt Pocock published <code>grill-me</code> in about four hundred words. It works because it is small. This is a fork that keeps all four of its ideas and adds the parts that hurt when they are missing.</p>
+  <div class="split">
+    <div class="pane before">
+      <h3>The original</h3>
+      <ul>
+        <li>One question at a time, wait for each answer</li>
+        <li>Look facts up on the filesystem rather than asking</li>
+        <li>Give a recommended answer with every question</li>
+        <li>Do not act until you both agree</li>
+      </ul>
+    </div>
+    <div class="pane after">
+      <h3>The fork adds</h3>
+      <ul>
+        <li>Background research, mid-session, gated on a named decision</li>
+        <li>A decision log written as you go, not at the end</li>
+        <li>A coverage report: what was assumed, what was never asked</li>
+        <li>A pass against your repo's own written rules</li>
+        <li>A red team that argues the plan is wrong, once</li>
+        <li>A question bank so two sessions cover the same ground</li>
+        <li>A handoff to an ADR, a spec, or your planning workflow</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">3</div><h2>The research loop</h2></div>
+  <p class="sec-desc">The part that took the most thought, and the part most likely to be built wrong.</p>
+
+  <div class="callout warn">
+    <div class="ic">&#9888;&#65039;</div>
+    <div>
+      <h4>Never research first</h4>
+      <p>At the start of a grilling there is no scope yet, so a front-loaded research phase reads the wrong things. Worse, whatever it finds anchors the entire conversation and you end up grilling a plan against a report nobody asked for.</p>
+    </div>
+  </div>
+
+  <div class="row"><div class="d">Phase 0</div><div class="t"><b>Read, do not research.</b> <span>Local only, no web. Conventions file, stack file, PRD, the code the topic touches. Two minutes. Anything on that list is permanently off the question list.</span></div></div>
+  <div class="row"><div class="d">Phase 2b</div><div class="t"><b>Research on demand, without blocking.</b> <span>A branch turns on a fact nobody has, so a background agent goes and reads primary sources while the grilling continues on other branches. The finding comes back folded into a question with its source.</span></div></div>
+  <div class="row"><div class="d">Phase 5b</div><div class="t"><b>One validation pass at the end.</b> <span>Scope finally exists, so the reading has a target. It looks for exactly three things: a decision the docs contradict, a known trap on this path, a shorter path.</span></div></div>
+
+  <div class="callout success">
+    <div class="ic">&#128273;</div>
+    <div>
+      <h4>The gate that keeps it honest</h4>
+      <p>Every research dispatch must name the open decision it unblocks, out loud. No name, no dispatch. Without that rule the grilling quietly becomes a research report you skim, which is the failure mode of every tool like this.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">4</div><h2>The seven phases</h2></div>
+  <p class="sec-desc">Facts are its job. Decisions are yours. It will keep handing them back.</p>
+  <table class="tbl">
+    <tr><th style="width:96px">Phase</th><th>What happens</th></tr>
+    <tr><td><b>0</b> Orient</td><td>Reads your repo, conventions, and docs. States what it now knows so you can correct a wrong reading before it costs you ten questions</td></tr>
+    <tr><td><b>1</b> Tree</td><td>Maps the topic as a decision tree, seeded from the question bank. The <i>frontier</i> is every question whose prerequisites are already settled</td></tr>
+    <tr><td><b>2</b> Grill</td><td>One question at a time, or a full frontier per round with <code>--batch</code>. Each answer is logged immediately, the frontier recomputed, contradictions flagged on the spot</td></tr>
+    <tr><td><b>2b</b> Research</td><td>Background dispatch against primary sources, gated on a named decision</td></tr>
+    <tr><td><b>2c</b> Panel</td><td><code>--panel</code> only. Every question from a named lens: the operator, the security reviewer, the next maintainer, the user, the accountant</td></tr>
+    <tr><td><b>3</b> House rules</td><td>Grills the plan against the conventions you already wrote down. You should not have to remember your own standards</td></tr>
+    <tr><td><b>4</b> Red team</td><td>Switches sides and argues the plan is wrong. Three arguments, no more. "Good point" is not an accepted answer</td></tr>
+    <tr><td><b>5</b> Coverage</td><td>Says out loud what it never settled. This is the stop condition the original never had</td></tr>
+    <tr><td><b>5b</b> Validate</td><td>The deep pass, now that scope exists. Finding nothing is a valid and expected result</td></tr>
+    <tr><td><b>6</b> Hand off</td><td>Writes <code>docs/grill/YYYY-MM-DD-topic.md</code> and offers exactly one next step</td></tr>
+  </table>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">5</div><h2>The three arguments</h2></div>
+  <p class="sec-desc">Socratic questions are not attacks. Before it stops, it attacks once.</p>
+  <div class="grid">
+    <div class="card"><span class="tag">Argument one</span><h3>The load-bearing assumption</h3><p>Which single assumption, if false, costs the most rework? What would have to be true for it to hold?</p></div>
+    <div class="card"><span class="tag">Argument two</span><h3>The expensive door</h3><p>Which decision is cheap to change today and dear to change in six months? Is it being made too fast?</p></div>
+    <div class="card"><span class="tag">Argument three</span><h3>The thing nobody asked about</h3><p>Rollback. The second user. The empty state. The migration. The outage. Pick the one that fits and press on it.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">6</div><h2>What it leaves behind</h2></div>
+  <p class="sec-desc">A shared understanding that lives only in a context window is not shared and does not last.</p>
+  <div class="promptbox">
+    <pre class="ptext" id="p2"># Grill: realtime notifications
+Date: 2026-08-12  ·  Mode: batch
+
+## Decisions
+### 3. Do we push over websockets or poll?
+**Decision:** Poll every 10s for v1
+**Recommended:** the same
+**Because:** "one server, twenty users, I am not running a socket layer for that"
+**Research:** LISTEN/NOTIFY drops payloads over 8000 bytes
+             (source: postgresql.org, NOTIFY)
+
+## Assumptions
+- Users tolerate 10s latency (never confirmed)
+
+## Not asked
+- Mobile background delivery (no mobile client planned)
+
+## Open
+- Retention on the notification table (deferred)</pre>
+    <button class="copy" data-target="p2">Copy</button>
+  </div>
+  <div class="callout info">
+    <div class="ic">&#128220;</div>
+    <div>
+      <h4>That file is an ADR that has not been formatted yet</h4>
+      <p>Which is why the session ends by offering one: an architecture decision record, a spec section, your planning workflow, or nothing at all when the answer turned out to be "do not build it."</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">7</div><h2>When not to use it</h2></div>
+  <p class="sec-desc">A grilling costs time. Four cases where it costs more than it returns.</p>
+  <div class="grid two">
+    <div class="card"><h3>You already know what to build</h3><p>Grilling a settled plan burns time and invites second-guessing. Build it.</p></div>
+    <div class="card"><h3>The decision is cheap and reversible</h3><p>The grilling costs more than the mistake would.</p></div>
+    <div class="card"><h3>You want research, not questions</h3><p>Use a research skill directly. This one researches only in service of a decision.</p></div>
+    <div class="card"><h3>You want the model to decide</h3><p>It deliberately will not. Facts are its job, decisions are yours, and it will keep handing them back.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">8</div><h2>At a glance</h2></div>
+  <div class="stats">
+    <div class="stat"><div class="n">0</div><div class="l">scripts to break</div></div>
+    <div class="stat"><div class="n">4</div><div class="l">modes</div></div>
+    <div class="stat"><div class="n">3</div><div class="l">research insertion points</div></div>
+    <div class="stat"><div class="n">10</div><div class="l">question-bank domains</div></div>
+    <div class="stat"><div class="n">1</div><div class="l">file left behind</div></div>
+  </div>
+</section>
+
+<footer>
+  <p><b>Credit.</b> Forked from <code>grill-me</code> and <code>grilling</code> by Matt Pocock (github.com/mattpocock/skills). The one-at-a-time pace, the "facts are my job, decisions are yours" split, and the refusal to act before agreement are all his. The research loop, the decision log, the coverage report, the house-rule pass, the red team, and the panel are the fork.</p>
+</footer>
+
+</div>
+<script>
+document.querySelectorAll('button.copy').forEach(function(b){
+  b.addEventListener('click', function(){
+    var el = document.getElementById(b.dataset.target);
+    navigator.clipboard.writeText(el.innerText).then(function(){
+      var t = b.textContent; b.textContent = 'Copied'; b.classList.add('done');
+      setTimeout(function(){ b.textContent = t; b.classList.remove('done'); }, 1600);
+    });
+  });
+});
+</script>
+</body>
+</html>

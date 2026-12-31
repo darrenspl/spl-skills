@@ -1,0 +1,111 @@
+# {{PROJECT_NAME}}
+
+{{PROJECT_PURPOSE}}
+
+## Overview
+
+<!-- What this project does, who it is for, and what "done" looks like.
+     Keep this to three paragraphs. Depth belongs in docs/PRD.md. -->
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | TypeScript (strict) |
+| Runtime | Bun 1.1+ |
+| Frontend | SvelteKit 5 (runes) |
+| Styling | Tailwind CSS + shadcn-svelte |
+| Backend | SvelteKit API routes |
+| Database | PostgreSQL 16 + pgvector |
+| ORM | Drizzle |
+| Auth | Better Auth |
+| Lint / Format | Biome 2.x |
+| Testing | Vitest (unit) + Playwright (e2e) |
+| CI/CD | GitHub Actions syntax |
+| Deploy | SSH + Docker Compose + Caddy v2 |
+
+These are defaults, not requirements. The authoritative record for this
+project lives in [docs/tech-stack.md](docs/tech-stack.md), including anything
+swapped out and why.
+
+## Getting Started
+
+### Prerequisites
+
+- Bun 1.1+ (`curl -fsSL https://bun.sh/install | bash`)
+- PostgreSQL 16+ with the pgvector extension, or Docker
+- Node.js 22+ only if Bun hits a compatibility issue
+
+### Install
+
+```bash
+bun install
+cp .env.example .env     # then fill in the blanks
+```
+
+### Run
+
+```bash
+bun run dev              # dev server with HMR
+bun run build            # production build
+bun run preview          # serve the production build
+```
+
+### Database
+
+```bash
+bun run db:push          # push the Drizzle schema to the database
+bun run db:studio        # open Drizzle Studio
+```
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `bun run dev` | Start the dev server |
+| `bun run build` | Production build |
+| `bun run check` | Svelte + TypeScript typecheck |
+| `bun run lint` | Biome lint |
+| `bun run format` | Biome format, writes changes |
+| `bun run test` | Vitest unit tests |
+| `bun run test:e2e` | Playwright end to end tests |
+| `bun run db:push` | Apply the Drizzle schema |
+| `bun run db:studio` | Drizzle Studio |
+
+## Project Structure
+
+```
+{{PROJECT_SLUG}}/
+├── src/
+│   ├── lib/
+│   │   └── server/          # server-only code, never shipped to the client
+│   │       ├── auth.ts      # Better Auth configuration
+│   │       └── db/          # Drizzle client and schema
+│   └── routes/              # SvelteKit file-based routes
+├── static/                  # static assets served at the site root
+├── config/                  # runtime config that is not secret
+├── docs/                    # PRD, INTENT, tech-stack, DECISIONS, GLOSSARY
+├── tests/
+│   ├── unit/                # Vitest
+│   └── e2e/                 # Playwright
+└── .github/workflows/      # CI
+```
+
+Note: SvelteKit serves static assets from `static/`, not `public/`.
+
+## Documentation
+
+| Document | Purpose |
+|---|---|
+| [docs/PRD.md](docs/PRD.md) | What we are building and why |
+| [docs/INTENT.md](docs/INTENT.md) | The intent behind the design, the north star |
+| [docs/tech-stack.md](docs/tech-stack.md) | This project's stack, and any drift from canonical |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Architecture decision log |
+| [docs/GLOSSARY.md](docs/GLOSSARY.md) | Domain and stack vocabulary |
+| [CLAUDE.md](CLAUDE.md) | Project memory for AI agents |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to work in this repo |
+| [CHANGELOG.md](CHANGELOG.md) | Release history |
+
+## License
+
+{{LICENSE_NAME}}. See [LICENSE](LICENSE).

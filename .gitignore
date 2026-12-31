@@ -1,0 +1,25 @@
+# .gitignore
+
+node_modules/
+
+# OS junk
+.DS_Store
+Thumbs.db
+# Archives: extract them, commit the extracted files, never the archive itself
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
+*.tar.bz2
+*.tbz2
+*.tar.xz
+*.txz
+*.gz
+*.bz2
+*.xz
+*.zst
+*.lz4
+*.iso
+*.dmg

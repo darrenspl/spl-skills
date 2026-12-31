@@ -1,0 +1,47 @@
+# Deployment pattern. Put it on your server, for example at /opt/{{PROJECT_SLUG}}/.
+#
+# Two rules that are not style preferences:
+#   1. Every container has an explicit container_name. Service names are
+#      scoped to their Compose project and do NOT resolve across stacks on a
+#      shared external network. Caddy's reverse_proxy resolves container_name.
+#   2. The database never joins the proxy network and never publishes a port.
+services:
+  {{PROJECT_SLUG}}:
+    image: your-registry.example.com/{{PROJECT_SLUG}}:0.0.1
+    container_name: {{PROJECT_SLUG}}
+    restart: unless-stopped
+    env_file: [.env]
+    networks: [proxy, {{PROJECT_SLUG}}-internal]
+    depends_on:
+      {{PROJECT_SLUG}}-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+
+  {{PROJECT_SLUG}}-db:
+    image: pgvector/pgvector:pg16
+    container_name: {{PROJECT_SLUG}}-db
+    restart: unless-stopped
+    env_file: [.env]
+    volumes:
+      - {{PROJECT_SLUG}}_db_data:/var/lib/postgresql/data
+    networks: [{{PROJECT_SLUG}}-internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U {{PROJECT_SLUG}}"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  {{PROJECT_SLUG}}_db_data:
+
+networks:
+  proxy:
+    external: true
+  {{PROJECT_SLUG}}-internal:
+    internal: true

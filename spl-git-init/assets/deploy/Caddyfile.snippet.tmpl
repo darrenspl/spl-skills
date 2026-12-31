@@ -1,0 +1,9 @@
+# Add this block to your Caddyfile, then reload Caddy.
+# Reload, never restart: `docker exec caddy caddy reload --config /etc/caddy/Caddyfile`
+#
+# reverse_proxy targets the container_name from compose.yaml, which is the
+# only name that resolves across separate Compose projects.
+
+{{PROJECT_SLUG}}.example.com {
+	reverse_proxy {{PROJECT_SLUG}}:3000
+}

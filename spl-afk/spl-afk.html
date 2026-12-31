@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>spl-afk: Autonomous Away-From-Keyboard Build Runs</title>
+<style>
+:root{
+  --bg:#0d1117; --glow-1:#1b2b4d; --glow-2:#12203a;
+  --surface:#161d2b; --surface-2:#1c2536; --line:#2a3648;
+  --accent:#58a6ff; --accent-soft:#a6cbff; --accent-2:#f0b429;
+  --text:#e6edf5; --muted:#9aa7b8;
+  --success:#3fb950; --warn:#f0b429; --info:#58a6ff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--text); line-height:1.6;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(1100px 640px at 82% -8%, var(--glow-1) 0%, transparent 55%),
+    radial-gradient(820px 560px at -8% 8%, var(--glow-2) 0%, transparent 52%),
+    var(--bg);
+}
+.wrap{max-width:1000px;margin:0 auto;padding:34px 20px 80px}
+a{color:var(--accent-soft)}
+
+.hero{background:linear-gradient(135deg,var(--surface-2),var(--surface));border:1px solid var(--line);border-radius:22px;padding:34px 30px;position:relative;overflow:hidden}
+.hero .glyph{position:absolute;right:18px;top:-14px;font-size:130px;opacity:.08;line-height:1;pointer-events:none}
+.kicker{display:inline-block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--accent-2);background:color-mix(in srgb,var(--accent-2) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent-2) 34%,transparent);padding:5px 12px;border-radius:999px}
+.hero h1{font-size:clamp(26px,4vw,36px);line-height:1.14;margin:16px 0 8px;letter-spacing:-.5px}
+.hero h1 .accent{color:var(--accent-soft)}
+.sub{color:var(--muted);font-size:16px;max-width:660px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+.chip{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600}
+.chip b{color:var(--accent-2)}
+
+section{margin-top:38px}
+.sec-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.sec-num{flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent);color:#10121a;font-weight:800;display:grid;place-items:center;font-size:15px}
+h2{font-size:22px;margin:0;letter-spacing:-.3px}
+.sec-desc{color:var(--muted);font-size:14.5px;margin:2px 0 18px 42px}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid.two{grid-template-columns:repeat(2,1fr)}
+.grid.four{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{margin:0 0 6px;font-size:16px}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.card p + p{margin-top:8px}
+.step-n{color:var(--accent-2);font-weight:800;font-size:13px;letter-spacing:.08em;margin-bottom:4px}
+
+.callout{display:flex;gap:14px;border:1px solid var(--line);border-left-width:4px;border-radius:12px;padding:14px 16px;margin:12px 0}
+.callout .ic{font-size:20px;line-height:1.3;flex:none}
+.callout h4{margin:0 0 3px;font-size:15px}
+.callout p{margin:0;color:var(--muted);font-size:14px}
+.callout.info{border-left-color:var(--info);background:color-mix(in srgb,var(--info) 8%,transparent)}
+.callout.success{border-left-color:var(--success);background:color-mix(in srgb,var(--success) 8%,transparent)}
+.callout.warn{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 9%,transparent)}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:20px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.stat .n{font-size:30px;font-weight:800;color:var(--accent-soft);line-height:1}
+.stat .l{color:var(--muted);font-size:12.5px;margin-top:6px}
+
+.tbl{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tbl th{background:var(--surface-2);text-align:left;padding:11px 14px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-2)}
+.tbl td{padding:11px 14px;border-top:1px solid var(--line);font-size:14px;color:var(--text)}
+.tbl td.muted{color:var(--muted)}
+.tbl tr:nth-child(even) td{background:color-mix(in srgb,var(--surface) 50%,transparent)}
+.tbl code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;color:var(--accent-soft)}
+
+.row{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:10px}
+.row .d{background:var(--accent);color:#10121a;border-radius:10px;text-align:center;padding:8px 4px;font-weight:800;font-size:12px}
+.row p{margin:0;font-size:14px;color:var(--muted)}
+.row b{color:var(--text)}
+
+.promptbox{position:relative;margin:10px 0}
+pre.ptext{margin:0;background:color-mix(in srgb,var(--bg) 55%,#000);border:1px solid var(--line);border-radius:12px;padding:15px 16px;padding-right:74px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.6;color:var(--text);white-space:pre-wrap;word-wrap:break-word}
+button.copy{position:absolute;top:9px;right:9px;background:var(--accent);color:#10121a;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer}
+button.copy.done{background:var(--success)}
+
+.quote{border-left:4px solid var(--accent-2);background:color-mix(in srgb,var(--accent-2) 7%,transparent);border-radius:0 12px 12px 0;padding:16px 20px;font-size:16px;margin:14px 0}
+.quote p{margin:0 0 6px;color:var(--text)}
+.quote p:last-child{margin-bottom:0}
+
+.tag{display:inline-block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--accent-soft);background:color-mix(in srgb,var(--accent) 15%,transparent);border:1px solid color-mix(in srgb,var(--accent) 34%,transparent);padding:4px 10px;border-radius:999px}
+
+.pick{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:18px;padding:22px;margin-top:14px}
+.pick-badge{display:inline-block;background:var(--accent);color:#10121a;font-weight:800;font-size:12px;padding:4px 11px;border-radius:999px;margin-bottom:10px}
+.pick h3{margin:0 0 6px;font-size:17px}
+.pick p{margin:0;color:var(--muted);font-size:14.5px}
+
+ul.plain{margin:10px 0 0;padding-left:20px;color:var(--muted);font-size:14.5px}
+ul.plain li{margin-bottom:6px}
+ul.plain b{color:var(--text)}
+
+footer{margin-top:56px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:22px}
+footer b{color:var(--accent-soft)}
+
+@media (max-width:760px){
+  .grid,.grid.two,.grid.four{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr}
+  .sec-desc{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="glyph">🌙</div>
+  <span class="kicker">Claude Code Skill</span>
+  <h1>Run a real build <span class="accent">overnight</span>, and trust the morning report</h1>
+  <p class="sub">spl-afk turns "finish this app while I sleep" into a bounded, verifiable, crash-safe autonomous run: a machine-checkable finish line, hard stop conditions, and a one-command rollback.</p>
+  <div class="chips">
+    <span class="chip">Invoke: <b>/spl-afk</b></span>
+    <span class="chip">Version: <b>1.0</b></span>
+    <span class="chip">Updated: <b>2026-08-02</b></span>
+    <span class="chip">Setup: <b>5 minutes</b></span>
+  </div>
+</header>
+
+<section>
+  <div class="sec-head"><div class="sec-num">1</div><h2>Why the obvious prompt fails</h2></div>
+  <p class="sec-desc">"Finish this app, I expect 100 percent when I wake up" produces one of two mornings.</p>
+  <div class="grid two">
+    <div class="card">
+      <h3>Morning A: the victory lap</h3>
+      <p>A confident summary declaring everything done, over code that does not compile. There was no machine-checkable definition of done, so the agent graded its own work on vibes.</p>
+    </div>
+    <div class="card">
+      <h3>Morning B: the scroll</h3>
+      <p>Forty thousand lines of terminal output. You have to read it to find out what happened, which means the run cost you the night <em>and</em> the morning.</p>
+    </div>
+  </div>
+  <div class="callout info">
+    <div class="ic">🧭</div>
+    <div><h4>The fix is structural, not a better prompt</h4><p>A bash loop orchestrates disposable Claude workers. Every criterion is a shell command. Every claim gets independently re-verified before the runner believes it.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">2</div><h2>What it actually does</h2></div>
+  <p class="sec-desc">Five minutes of setup while you are awake, hours of unattended work, five minutes of reading with coffee.</p>
+  <div class="grid four">
+    <div class="card">
+      <div class="step-n">STEP 1</div>
+      <h3>Preflight</h3>
+      <p>Nine hard gates: git repo, remote, clean tree, <code>claude</code> on PATH, build and test commands, disk, env vars, no tracked secrets, run files present. Creates the rollback tag. Any failure blocks the launch.</p>
+    </div>
+    <div class="card">
+      <div class="step-n">STEP 2</div>
+      <h3>Contract</h3>
+      <p><b>GOAL.md</b>: why, what done means, what is forbidden, what gets cut first. <b>AFK-PLAN.md</b>: ordered tasks, one sentence and one verify command each.</p>
+    </div>
+    <div class="card">
+      <div class="step-n">STEP 3</div>
+      <h3>Loop</h3>
+      <p>A fresh Claude process per task. Reads state from disk, does exactly one task, verifies, commits, pushes, exits. No long context, so no reasoning decay at hour four.</p>
+    </div>
+    <div class="card">
+      <div class="step-n">STEP 4</div>
+      <h3>Wake report</h3>
+      <p>Verdict, acceptance matrix row by row, what got built, what did not, the decisions needing a yes or no, and how to verify or roll back.</p>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="n">9</div><div class="l">preflight gates</div></div>
+    <div class="stat"><div class="n">1</div><div class="l">task per process</div></div>
+    <div class="stat"><div class="n">5</div><div class="l">stop conditions</div></div>
+    <div class="stat"><div class="n">25</div><div class="l">line morning brief</div></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">3</div><h2>Why the architecture is shaped this way</h2></div>
+  <p class="sec-desc">Three decisions carry the whole design.</p>
+  <div class="grid">
+    <div class="card">
+      <h3>The human is on the loop, not in it</h3>
+      <p>Bash is the orchestrator; the model is a disposable worker. A model orchestrating itself for eight hours accumulates context, compacts, forgets its own constraints, and starts inventing progress. A bash loop does not.</p>
+    </div>
+    <div class="card">
+      <h3>Default-FAIL acceptance</h3>
+      <p>Every criterion is a shell command and starts as FAIL. Unverified equals failed. The agent can claim COMPLETE, and the runner re-runs the matrix before believing it. A false claim costs one iteration, not your morning.</p>
+    </div>
+    <div class="card">
+      <h3>Never ask a question at 3 AM</h3>
+      <p>Every unknown is soft (decide, log for review, keep moving), hard (skip the task, keep the run alive), or stop (revert to the last green commit and halt). A blocking question wastes the entire night.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">4</div><h2>What it will do to your repo</h2></div>
+  <p class="sec-desc">Everything it touches, stated up front.</p>
+  <ul class="plain">
+    <li>Adds <b>.afk/</b>: scripts, config, state, decisions, blockers, logs. Logs are gitignored, because raw agent output can echo a token.</li>
+    <li>Adds <b>GOAL.md</b>, <b>AFK-PLAN.md</b>, and after the run <b>WAKE-REPORT.md</b> at the root.</li>
+    <li>Creates and pushes a git tag named <b>afk-start-&lt;timestamp&gt;</b>.</li>
+    <li>Commits after every verified task and pushes to <b>every</b> remote. A dead laptop costs you one task, not one night.</li>
+  </ul>
+  <div class="callout success">
+    <div class="ic">🛡️</div>
+    <div><h4>What it will never do</h4><p>No force push. No history rewrite. No production database. No Docker prune. No deploy. The forbidden list lives in <code>references/guardrails.md</code> and is repeated to the agent every single iteration.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">5</div><h2>Using it</h2></div>
+  <p class="sec-desc">Say any of these and the skill triggers on its own. No invocation needed.</p>
+  <div class="quote">
+    <p>"going to bed, finish this while I sleep"</p>
+    <p>"run this unattended for a few hours"</p>
+    <p>"I expect it done when I wake up"</p>
+  </div>
+  <p class="sub" style="max-width:none;margin-top:14px">Or invoke it directly:</p>
+  <div class="promptbox">
+    <pre class="ptext">/spl-afk</pre>
+    <button class="copy" onclick="copyBox(this)">Copy</button>
+  </div>
+  <div class="callout info">
+    <div class="ic">💬</div>
+    <div><h4>Preflight is the only phase that may ask you anything</h4><p>And only if a gate cannot be resolved from the repo itself. After launch it never asks. It decides, logs the decision, and flags it for your review in the morning.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">6</div><h2>Budgets you can change</h2></div>
+  <p class="sec-desc">Set these in <code>.afk/config.env</code>. The defaults suit one night of work.</p>
+  <div style="overflow-x:auto">
+  <table class="tbl">
+    <thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>MAX_ITERATIONS</code></td><td>60</td><td class="muted">Roughly one task each</td></tr>
+      <tr><td><code>MAX_HOURS</code></td><td>8</td><td class="muted">Hard wall clock stop</td></tr>
+      <tr><td><code>MAX_COST_USD</code></td><td>40</td><td class="muted">Fail-safe against a runaway loop</td></tr>
+      <tr><td><code>STALL_LIMIT</code></td><td>3</td><td class="muted">Iterations with no new commit before stopping</td></tr>
+      <tr><td><code>SAME_TASK_FAIL_LIMIT</code></td><td>3</td><td class="muted">Attempts on one task before it is marked blocked and the run moves on</td></tr>
+      <tr><td><code>ESCALATION_LIMIT</code></td><td>2</td><td class="muted">Auto-escalations with nothing completed before the run is called unproductive and stopped</td></tr>
+      <tr><td><code>ITERATION_TIMEOUT_SEC</code></td><td>1800</td><td class="muted">Kills a hung iteration at 30 minutes</td></tr>
+      <tr><td><code>PUSH</code></td><td>1</td><td class="muted">Push to every remote after every green commit</td></tr>
+      <tr><td><code>YOLO</code></td><td>0</td><td class="muted">Set to 1 only inside a disposable container</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout warn">
+    <div class="ic">⏱️</div>
+    <div><h4>Short errand instead of a full night</h4><p>Set <code>MAX_ITERATIONS=10</code> and <code>MAX_HOURS=1</code>. Everything else scales fine.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">7</div><h2>When NOT to use this</h2></div>
+  <p class="sec-desc">Five situations where an unattended run is the wrong tool.</p>
+  <div class="grid two">
+    <div class="card"><h3>The work needs judgment more than time</h3><p>If half the tasks would generate a REVIEW row, you are just deferring the decisions to a worse moment.</p></div>
+    <div class="card"><h3>There is no git remote</h3><p>Crash safety is the whole point. Preflight blocks this outright.</p></div>
+    <div class="card"><h3>Done cannot be written as shell commands</h3><p>"Make the design feel premium" is not a criterion. If you cannot verify it at 3 AM, neither can the runner.</p></div>
+    <div class="card"><h3>You are on production infrastructure</h3><p>Run it on a branch, in a worktree, or in a container. Never unattended on <code>main</code> without a safety tag.</p></div>
+  </div>
+  <div class="pick">
+    <span class="pick-badge">★ RULE OF THUMB</span>
+    <h3>Under about an hour of work, use a normal session</h3>
+    <p>The preflight and contract overhead is real. It pays for itself across a night, not across one small change.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">8</div><h2>Files in this skill</h2></div>
+  <p class="sec-desc">What each piece is for.</p>
+  <div style="overflow-x:auto">
+  <table class="tbl">
+    <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>SKILL.md</code></td><td class="muted">Model-facing instructions: the four phases and the hard rules</td></tr>
+      <tr><td><code>references/goal-template.md</code></td><td class="muted">The GOAL.md contract, copy and fill</td></tr>
+      <tr><td><code>references/guardrails.md</code></td><td class="muted">Budgets, forbidden operations, tool allowlist, isolation options</td></tr>
+      <tr><td><code>references/blocker-protocol.md</code></td><td class="muted">What to do instead of asking a question at 3 AM</td></tr>
+      <tr><td><code>references/wake-report-template.md</code></td><td class="muted">Morning brief format</td></tr>
+      <tr><td><code>scripts/afk-preflight.sh</code></td><td class="muted">The hard gates and the rollback tag</td></tr>
+      <tr><td><code>scripts/afk-loop.sh</code></td><td class="muted">The orchestrator, with every stop condition</td></tr>
+      <tr><td><code>scripts/afk-verify.sh</code></td><td class="muted">Runs the acceptance matrix, default-FAIL</td></tr>
+      <tr><td><code>scripts/quality-gate.sh</code></td><td class="muted">Validates this skill package itself</td></tr>
+      <tr><td><code>assets/</code></td><td class="muted">Starter PROMPT.md, config.env, acceptance.txt, AFK-PLAN.md</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">9</div><h2>The morning, concretely</h2></div>
+  <p class="sec-desc">Three commands between waking up and knowing where you stand.</p>
+  <div class="row">
+    <div class="d">READ</div>
+    <p><b>cat WAKE-REPORT.md</b> &middot; verdict, acceptance matrix, open decisions</p>
+  </div>
+  <div class="row">
+    <div class="d">VERIFY</div>
+    <p><b>bash .afk/afk-verify.sh</b> &middot; re-run the matrix yourself, trust nothing</p>
+  </div>
+  <div class="row">
+    <div class="d">UNDO</div>
+    <p><b>git reset --hard afk-start-&lt;timestamp&gt;</b> &middot; if it looks wrong</p>
+  </div>
+  <div class="promptbox">
+    <pre class="ptext">cat WAKE-REPORT.md
+bash .afk/afk-verify.sh
+git reset --hard afk-start-20260802-2241</pre>
+    <button class="copy" onclick="copyBox(this)">Copy</button>
+  </div>
+</section>
+
+<footer>
+  <b>spl-afk</b> v1.0 &middot; a night of work you can actually verify in the morning
+</footer>
+
+</div>
+<script>
+function copyBox(b){var el=b.parentElement.querySelector('.ptext');var t=el?el.innerText:'';
+ var ok=function(){var o=b.innerText;b.innerText='Copied';b.classList.add('done');setTimeout(function(){b.innerText=o;b.classList.remove('done')},1400)};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok).catch(function(){fb(t);ok()})}else{fb(t);ok()}}
+function fb(t){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(a)}
+</script>
+</body>
+</html>
