@@ -77,7 +77,7 @@ this repo opts in**, and the opt-in lives in one file you own:
 
 ```json
 {
-  "handoff": { "enabled": false, "command": "/spl-hand-off" },
+  "handoff": { "enabled": false, "command": "" },
   "board":   { "enabled": false, "command": "" },
   "client":  { "enabled": false, "command": "" },
   "insights":{ "enabled": false, "command": "" },

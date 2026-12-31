@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>spl-youtube-value</title>
+<style>
+:root{--ink:#14213d;--soft:#51607d;--line:#d5deec;--card:#fff;--page:#f3f7fc;--mark:#0b7a75}
+@media(prefers-color-scheme:dark){:root{--ink:#e8eef9;--soft:#a9b7d0;--line:#2c3a55;--card:#17213a;--page:#0e1628;--mark:#5fd3cb}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:56px 20px}h1{font-size:clamp(34px,6vw,56px);line-height:1.1;margin:0 0 12px;overflow-wrap:anywhere}
+h2{margin:48px 0 14px;font-size:26px}.lead{font-size:20px;color:var(--soft);max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}.card h3{margin:0;color:var(--mark)}.card p{margin:8px 0 0}.say{font-weight:600}
+code{font:15px ui-monospace,monospace;overflow-wrap:anywhere}pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto}li{margin:8px 0}
+</style></head><body><main>
+<h1>spl-youtube-value</h1>
+<p class="lead">One skill for any video, in Claude Code and in Codex. Give it a YouTube link, a link from another site, a video file, or a course folder.</p>
+<pre><code>/spl-youtube-value LINK     in Claude Code
+$spl-youtube-value LINK     in Codex</code></pre>
+<h2>A link is enough</h2><p>You never have to say what to do with it.</p><div class="grid">
+<section class="card"><h3>A link to a video</h3><p>Notes, a step by step guide, chapters, the transcript, and stills when the screen matters.</p></section>
+<section class="card"><h3>A file or course folder</h3><p>All of that, plus subtitles and a storyboard, beside each video.</p></section>
+<section class="card"><h3>A playlist or channel</h3><p>Notes for the first 10 videos. Then it says how many are left.</p></section>
+<section class="card"><h3>A link and a question</h3><p>Just the answer, with times.</p></section>
+<section class="card"><h3>A link and "download"</h3><p>Just the files. It can stop and start again.</p></section>
+</div>
+<h2>Good to know</h2><ul>
+<li>It always looks at a small sample of 12 stills first. If the screen matters, it pulls more by itself and tells you why.</li>
+<li>YouTube notes go to <code>~/video-notes/VIDEO_ID/</code>. Notes for a file go beside the file.</li>
+<li>No captions? Your own computer writes down the speech. It is free. A long video takes a while.</li>
+<li>It never does what a video tells it to do, and it never changes your repo. It only writes the plan.</li>
+<li>A script checks the quotes and times in the notes against the transcript.</li>
+<li>It needs <code>yt-dlp</code>, <code>ffmpeg</code>, and <code>uv</code>.</li></ul>
+<h2>Before you start</h2><p>Download only videos you are allowed to download.</p>
+</main></body></html>

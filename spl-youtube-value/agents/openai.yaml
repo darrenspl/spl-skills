@@ -1,0 +1,4 @@
+interface:
+  display_name: "YouTube Value"
+  short_description: "Ask about, note, study, search, or download any video"
+  default_prompt: "Use $spl-youtube-value on this video."

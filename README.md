@@ -14,6 +14,7 @@ putting its folder in `~/.claude/skills/`.
 | [spl-tech-stack](spl-tech-stack/) | Suggests what to build with, gives a reason for each pick, and writes it into your repo |
 | [spl-aichats](spl-aichats/) | Keeps a written record of each AI chat next to your code |
 | [spl-wrapup](spl-wrapup/) | Ends a work session: logs the chat, commits, and leaves notes for next time. Needs `spl-aichats` |
+| [spl-youtube-value](spl-youtube-value/) | Turns a video into notes, a guide, a transcript, and stills, or answers a question about it. Needs `yt-dlp`, `ffmpeg`, and `uv` |
 | [spl-afk](spl-afk/) | Runs a long build while you are away, with a spending cap, tests, and a way back |
 
 New here? Start with `spl-grillme`. It changes no code.
@@ -37,10 +38,14 @@ Then start a new Claude Code session and type the name with a slash, such as `/s
 - Read a skill's `SKILL.md` first. It is plain text, and it is what Claude will follow.
 - `spl-git-init` and `spl-wrapup` make commits. `spl-wrapup` can also push them.
 - `spl-afk` runs without you and spends tokens. Set its limits first.
+- `spl-youtube-value` downloads from the web. Only use it on videos you are allowed to download.
 
 ## Credit and license
 
 `spl-grillme` is built on `grill-me` by [Matt Pocock](https://github.com/mattpocock/skills), used under
 the MIT license. That license is in `spl-grillme/LICENSE-grill-me`.
+
+`spl-youtube-value` uses some settings from [claude-video](https://github.com/bradautomates/claude-video) by
+Bradley Bonanno, under the MIT license. That license is in `spl-youtube-value/LICENSE-claude-video`.
 
 All else is under the MIT license. See [LICENSE](LICENSE).

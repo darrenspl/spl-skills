@@ -805,9 +805,9 @@ DATABASE_URL="postgresql://myapp:CHANGE_ME@myapp-db:5432/myapp"
 REDIS_URL="redis://valkey:6379"
 
 # --- LLM ----------------------------------------------------------
-OPENROUTER_API_KEY=""
-ANTHROPIC_API_KEY=""
-OPENAI_API_KEY=""
+OPENROUTER_API_KEY=
+ANTHROPIC_API_KEY=
+OPENAI_API_KEY=
 OLLAMA_BASE_URL="http://ollama:11434"
 
 # --- App auth -----------------------------------------------------
